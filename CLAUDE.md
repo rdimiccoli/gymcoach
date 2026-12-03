@@ -16,3 +16,7 @@
 - **Peso proposto** («55?» nella casella vuota della seduta, calcolato dai
   pesi della volta prima): in app dal 28/11 al 3/12/2026, tolto perché
   funzionava male. Ruggiero non lo vuole più in questo progetto.
+- **Tema chiaro**: l'app resta scura (Ruggiero, 3/12/2026).
+- **Avvisi sul telefono** (notifiche push ai coach): non interessano, non
+  proporli più (Ruggiero, 3/12/2026). Le segnalazioni e gli errori arrivano
+  a Ruggiero per email (vedi supabase/migrazione-segnalazioni.sql).
