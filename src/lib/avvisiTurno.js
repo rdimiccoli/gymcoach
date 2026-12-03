@@ -50,17 +50,43 @@ export function turnoInCorso(orario, adesso = new Date()) {
 }
 
 /**
+ * I giorni della settimana di un turno, dal suo nome: in palestra i turni
+ * «pari» sono martedì, giovedì e sabato; i «dispari» tutti gli altri
+ * (Ruggiero, 3/12/2026). I coach lo scrivono in tanti modi: «17:00 PARI»,
+ * «9.40 Pari», «17:00 Dispari», «18.40 disp», «21 Disp».
+ *
+ * Ritorna i giorni come li conta JavaScript (0 domenica, 1 lunedì…), oppure
+ * null se il nome non dice niente: allora il turno vale tutti i giorni.
+ */
+export const GIORNI_PARI = [2, 4, 6]
+export const GIORNI_DISPARI = [0, 1, 3, 5]
+
+export function giorniDelTurno(turno) {
+  const testo = `${turno?.name || ''} ${turno?.time || ''}`
+  // «dispari» prima: dentro c'è anche la parola «pari».
+  if (/\bdisp(ari)?\b/i.test(testo)) return GIORNI_DISPARI
+  if (/\bpari\b/i.test(testo)) return GIORNI_PARI
+  return null
+}
+
+/** Il turno si fa oggi? Senza pari o dispari nel nome, sì. */
+export function siFaOggi(turno, adesso = new Date()) {
+  const giorni = giorniDelTurno(turno)
+  return !giorni || giorni.includes(adesso.getDay())
+}
+
+/**
  * Il prossimo turno della giornata: quello che comincia dopo adesso, il più
  * vicino, e non è già in corso. { turno, minuti } (quanti minuti mancano),
  * oppure null se per oggi non ne restano.
  *
- * Conta solo l'ora: un turno dei giorni pari compare anche nei dispari.
- * L'app non sa quali giorni fa ogni turno, e la Home li mostra già tutti.
+ * Solo i turni di oggi: un turno «pari» il lunedì non è il prossimo.
  */
 export function prossimoTurno(turni, adesso = new Date()) {
   const ora = adesso.getHours() * 60 + adesso.getMinutes()
   let migliore = null
   for (const turno of turni || []) {
+    if (!siFaOggi(turno, adesso)) continue
     const inizio = minutiDaOrario(orarioDi(turno))
     if (inizio === null || inizio - 10 <= ora) continue
     if (!migliore || inizio - ora < migliore.minuti) migliore = { turno, minuti: inizio - ora }

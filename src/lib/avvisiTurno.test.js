@@ -61,3 +61,35 @@ describe('gli orari dei turni', async () => {
     expect(scriviAttesa(85)).toBe("1 h 25'")
   })
 })
+
+describe('i giorni pari e dispari', async () => {
+  const { giorniDelTurno, siFaOggi, prossimoTurno } = await import('./avvisiTurno')
+  // Il 23/11/2026 è una domenica: 24 lunedì, 25 martedì … 28 sabato.
+  const giorno = (g, h = 12, m = 0) => new Date(2026, 10, 22 + g, h, m)
+
+  it('legge pari e dispari dal nome, scritti come capita', () => {
+    expect(giorniDelTurno({ name: '17:00 PARI - Femminile' })).toEqual([2, 4, 6])
+    expect(giorniDelTurno({ name: '9.40 Pari — Femminile' })).toEqual([2, 4, 6])
+    expect(giorniDelTurno({ name: '17:00 Dispari — Femminile' })).toEqual([0, 1, 3, 5])
+    expect(giorniDelTurno({ name: '18.40 disp — Femminile' })).toEqual([0, 1, 3, 5])
+    expect(giorniDelTurno({ name: '21 Disp — Maschile' })).toEqual([0, 1, 3, 5])
+    expect(giorniDelTurno({ name: '13:30 — Maschile' })).toBeNull()
+    // «Paride» non è «pari».
+    expect(giorniDelTurno({ name: '18:00 Paride — Misto' })).toBeNull()
+  })
+
+  it('pari: martedì, giovedì e sabato; dispari gli altri', () => {
+    const pari = { name: '17:00 PARI' }, dispari = { name: '17:00 Dispari' }
+    expect([1, 2, 3, 4, 5, 6].map(g => siFaOggi(pari, giorno(g)))).toEqual([false, true, false, true, false, true])
+    expect([1, 2, 3, 4, 5, 6].map(g => siFaOggi(dispari, giorno(g)))).toEqual([true, false, true, false, true, false])
+    expect(siFaOggi({ name: '13:30 — Maschile' }, giorno(2))).toBe(true)
+  })
+
+  it('il prossimo turno è solo fra quelli di oggi', () => {
+    const turni = [{ id: 'p', name: '17:00 PARI', time: '17:00' }, { id: 'd', name: '18.40 disp', time: '18.40' }]
+    // Lunedì (dispari) alle 15: il pari delle 17 oggi non c'è.
+    expect(prossimoTurno(turni, giorno(1, 15)).turno.id).toBe('d')
+    // Martedì (pari): il contrario.
+    expect(prossimoTurno(turni, giorno(2, 15)).turno.id).toBe('p')
+  })
+})

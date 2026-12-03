@@ -21,7 +21,7 @@ import { caricaUltimi, personeAttive } from '../lib/assentiDb'
 import StrisciaSenzaRete from '../components/StrisciaSenzaRete'
 import { contaNovita, etichettaNovita } from '../lib/segnalazioni'
 import { turnoDOrigine } from '../lib/ospitiDb'
-import { turnoInCorso, prossimoTurno, orarioDi, statoScheda } from '../lib/avvisiTurno'
+import { turnoInCorso, prossimoTurno, orarioDi, statoScheda, siFaOggi } from '../lib/avvisiTurno'
 import { pesiDiOggi } from '../lib/conteggioDb'
 import { pulsanteGiallo } from '../lib/kit'
 import { Icona } from '../components/Icone'
@@ -208,7 +208,9 @@ export default function Home({ navigate, goHome, session, coach }) {
   // Quale turno è adesso e quale viene dopo: si ricontrolla ogni mezzo
   // minuto, così la card del turno in corso passa al successivo da sola e il
   // conto alla rovescia scende senza toccare niente.
-  const inCorso = riordina ? [] : turni.filter(t => turnoInCorso(orarioDi(t), adesso))
+  // Solo i turni di oggi: il «17:00 PARI» il lunedì non è in corso, anche
+  // se sono le 17 (vedi giorniDelTurno). Nell'elenco sotto ci sono tutti.
+  const inCorso = riordina ? [] : turni.filter(t => siFaOggi(t, adesso) && turnoInCorso(orarioDi(t), adesso))
   const prossimo = riordina ? null : prossimoTurno(turni.filter(t => !inCorso.includes(t)), adesso)
   const inElenco = turni.filter(t => !inCorso.includes(t) && t !== prossimo?.turno)
   const chiaveInCorso = inCorso.map(t => t.id).join(',')

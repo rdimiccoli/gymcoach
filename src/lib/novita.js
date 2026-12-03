@@ -42,7 +42,7 @@ export const NOVITA = [
         titolo: 'LA HOME TI DICE COSA C\'È ADESSO',
         testo: 'In cima c\'è il turno in corso, grande, con il cerchio dei pesi già segnati oggi e il pulsante APRI IL TURNO. Sotto, il prossimo turno con quanto manca: «tra 1 h 25\'».',
         dove: ['HOME'],
-        nota: 'Gli altri turni sono più sotto, in righe più piccole: si aprono come prima.',
+        nota: 'Conta anche i giorni: i turni «pari» il martedì, giovedì e sabato, i «dispari» gli altri giorni. Tutti i turni restano più sotto, in righe più piccole.',
       },
       {
         icona: '🏋️',
