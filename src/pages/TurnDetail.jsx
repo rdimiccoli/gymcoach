@@ -16,7 +16,6 @@ import { caricaAssegnazioni } from '../lib/assegnazioniDb'
 import { tutteLeRighe } from '../lib/tutteLeRighe'
 import { storicoEsercizi } from '../lib/storicoDb'
 import { passiDalloStorico, scriviPasso } from '../lib/passoPeso'
-import { pesoProposto, scriviKg } from '../lib/pesoProposto'
 import { useSchermoLargo } from '../lib/schermo'
 import { mappaGiorni, dividiPerGiorno, etichettaGiorni } from '../lib/giorniPersona'
 import { caricaGiorniPersona } from '../lib/giorniPersonaDb'
@@ -344,25 +343,14 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
   function modificaCarico(client, ex, delta) {
     const info = getLoadInfo(client, ex)
     const attuale = parseFloat(info.currentKg)
-    // Settimana nuova, ancora vuota: si parte dal peso proposto («55?»), che è
-    // scritto nella casella; senza proposta, dal carico della volta prima
-    // («prec. 27.5»). Partire da zero voleva dire che + dava 1 kg, e per
-    // arrivare a 28 bisognava aprire DETTAGLI.
-    const proposta = propostaPer(client, ex, info)
+    // Settimana nuova, ancora vuota: si parte dal carico della volta prima,
+    // che è scritto lì accanto («prec. 27.5»). Partire da zero voleva dire
+    // che + dava 1 kg, e per arrivare a 28 bisognava aprire DETTAGLI.
+    // (Dal 28/11 al 3/12/2026 si partiva dal «peso proposto»: tolto perché
+    // funzionava male. Non va riproposto, vedi CLAUDE.md.)
     const precedente = parseFloat(info.prevKg)
-    const base = Number.isFinite(attuale) ? attuale
-      : proposta != null ? proposta
-      : Number.isFinite(precedente) ? precedente : 0
+    const base = Number.isFinite(attuale) ? attuale : Number.isFinite(precedente) ? precedente : 0
     impostaCarico(client, ex, Math.max(0, parseFloat((base + delta).toFixed(2))))
-  }
-
-  /**
-   * Il peso proposto per oggi (vedi pesoProposto.js): solo con la cella di
-   * oggi vuota e un peso della settimana SUBITO prima, in questa scheda.
-   */
-  function propostaPer(client, ex, info = getLoadInfo(client, ex)) {
-    if (info.currentKg !== undefined || info.daPrima || info.prevWeek !== settimana - 1) return null
-    return pesoProposto(info.prevKg, passi[ex.exercise_id] || 1)
   }
 
   /**
@@ -501,7 +489,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
     }
     const prevKg = prevWeek !== null ? loads[`${client.id}_${ex.id}_${prevWeek}`] : undefined
     const prevReps = prevWeek !== null ? repsPerSettimana(ex, prevWeek, totale, passo) : undefined
-    return { currentKg, prevKg, prevReps, prevWeek }
+    return { currentKg, prevKg, prevReps }
   }
 
   const groups = raggruppaEsercizi(exercises)
@@ -677,9 +665,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
                             (mezzi chili e nota). */}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                           {group.exercises.map(ex => {
-                            const info = getLoadInfo(client, ex)
-                            const { currentKg, prevKg, prevReps, daPrima } = info
-                            const proposta = propostaPer(client, ex, info)
+                            const { currentKg, prevKg, prevReps, daPrima } = getLoadInfo(client, ex)
                             // Un carico di 0 kg (corpo libero, macchina assistita) è
                             // un dato vero: prima veniva scartato come se mancasse.
                             const diff = (currentKg !== undefined && prevKg !== undefined) ? parseFloat((currentKg - prevKg).toFixed(2)) : null
@@ -769,23 +755,6 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
                                     style={{ ...tastoCarico, ...((passi[ex.exercise_id] || 1) !== 1 && tastoConNumero) }}>
                                     {(passi[ex.exercise_id] || 1) !== 1 ? `−${scriviPasso(passi[ex.exercise_id])}` : '−'}
                                   </button>
-                                  {/* Cella vuota con un peso la settimana prima: al
-                                      posto del trattino la proposta per oggi, con il
-                                      punto di domanda e il bordo tratteggiato perché
-                                      non sembri un peso già segnato. Un tocco la
-                                      segna (vedi pesoProposto.js). */}
-                                  {proposta != null ? (
-                                    <button type="button" onClick={() => impostaCarico(client, ex, proposta)}
-                                      aria-label={`Proposta per oggi: ${scriviKg(proposta)} chili. Tocca per segnarla`}
-                                      style={{ ...comePulsante, ...casellaProposta }}>
-                                      <span style={{ color: 'var(--testo-chiaro)', fontSize: '18px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800', lineHeight: 1 }}>
-                                        {proposta}?
-                                      </span>
-                                      <span style={{ color: 'var(--testo-medio)', fontSize: '10px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px', lineHeight: 1, marginTop: '3px' }}>
-                                        PROPOSTA
-                                      </span>
-                                    </button>
-                                  ) : (
                                   <button type="button" onClick={() => setEditModal({ client, group })}
                                     style={{ ...comePulsante, minWidth: '52px', textAlign: 'center', cursor: 'pointer', padding: '2px 0' }}>
                                     <span key={saltelli[`${client.id}_${ex.id}_${settimana}`] || 0}
@@ -795,7 +764,6 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
                                     </span>
                                     <span style={{ color: 'var(--testo-debole)', fontSize: '12px', marginLeft: '2px', fontFamily: 'Barlow Condensed, sans-serif' }}>kg</span>
                                   </button>
-                                  )}
                                   <button onClick={() => modificaCarico(client, ex, passi[ex.exercise_id] || 1)}
                                     aria-label={`Più ${scriviPasso(passi[ex.exercise_id] || 1)} chili`}
                                     style={{ ...tastoCarico, ...((passi[ex.exercise_id] || 1) !== 1 && tastoConNumero), background: 'var(--acc-riempimento)', borderColor: 'var(--acc-bordo-forte)', color: 'var(--accento)' }}>
@@ -1191,8 +1159,6 @@ const scroll = { flex: 1, overflowY: 'auto', padding: '10px 16px', WebkitOverflo
 // si stringe, perché ci stia senza andare a capo.
 const tastoConNumero = { width: 'auto', minWidth: '48px', padding: '0 4px', fontSize: '15px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800' }
 const tastoCarico = { width: '44px', height: '44px', flexShrink: 0, background: 'var(--sup-alta)', border: '1px solid var(--bordo-forte)', borderRadius: '5px', color: 'var(--testo-forte)', fontSize: '20px', fontWeight: '700', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'manipulation', cursor: 'pointer' }
-// La casella col peso proposto: tratteggiata, così non si confonde con un peso segnato.
-const casellaProposta = { minWidth: '52px', minHeight: '44px', padding: '2px 4px', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '1px dashed var(--bordo-forte)', borderRadius: '5px', cursor: 'pointer', touchAction: 'manipulation' }
 
 // Quanto aspetta l'avviso del record dopo l'ultimo salvataggio (che a sua
 // volta parte quasi un secondo dopo l'ultimo tocco): il tempo di finire di

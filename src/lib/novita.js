@@ -27,6 +27,19 @@
 
 export const NOVITA = [
   {
+    id: '2026-12-03-2',
+    data: '3 dicembre',
+    schede: [
+      {
+        icona: '👋',
+        titolo: 'VIA IL PESO PROPOSTO',
+        testo: 'Il numero col punto di domanda («55?») al posto del trattino non c\'è più: ci prendeva troppo poco. La casella vuota torna a mostrare il trattino, e + e − partono dal peso della volta prima, come una volta.',
+        dove: ['APRI UN TURNO', 'TOCCA UN ESERCIZIO'],
+        nota: 'Per rifare lo stesso peso c\'è sempre PREC. ↵',
+      },
+    ],
+  },
+  {
     id: '2026-12-03',
     data: '3 dicembre',
     schede: [
@@ -73,13 +86,6 @@ export const NOVITA = [
     id: '2026-11-28-2',
     data: '28 novembre',
     schede: [
-      {
-        icona: '💡',
-        titolo: 'IL PESO PROPOSTO',
-        testo: 'Dove oggi non c\'è ancora un peso, al posto del trattino compare quello che probabilmente farà, con il punto di domanda: «55?». Un tocco e si segna. Se è diverso, + e − partono da lì.',
-        dove: ['APRI UN TURNO', 'TOCCA UN ESERCIZIO', '55?'],
-        nota: 'È solo una proposta: finché non la tocchi non si salva niente. Per rifare lo stesso peso c\'è sempre PREC. ↵',
-      },
       {
         icona: '📡',
         titolo: 'IL TURNO SI APRE ANCHE SENZA RETE',

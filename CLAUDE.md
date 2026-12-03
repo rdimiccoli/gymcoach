@@ -10,3 +10,9 @@
 - Le migrazioni SQL in `supabase/` aggiungono e non cancellano mai niente;
   l'app deve funzionare uguale prima e dopo (vedi `src/lib/capacita.js`).
 - Si pubblica portando `main` al ramo di lavoro: Vercel pubblica da solo.
+
+## Già provato e scartato: non riproporre
+
+- **Peso proposto** («55?» nella casella vuota della seduta, calcolato dai
+  pesi della volta prima): in app dal 28/11 al 3/12/2026, tolto perché
+  funzionava male. Ruggiero non lo vuole più in questo progetto.

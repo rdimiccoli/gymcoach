@@ -85,19 +85,17 @@ test.describe('telefono', () => {
     expect(errori).toEqual([])
   })
 
-  test('il peso proposto: «35?» al posto del trattino, un tocco e si segna', async ({ page }) => {
+  test('la casella vuota mostra il trattino, e + parte dalla volta prima', async ({ page }) => {
     const errori = await apri(page)
     await page.getByText('13:30').first().click()
     await page.getByRole('button', { name: /^Panca piana$/ }).click()
-    // La settimana scorsa 30 kg: si propone un ottavo in più, al disco (35).
-    const proposta = page.getByRole('button', { name: 'Proposta per oggi: 35 chili. Tocca per segnarla' })
-    await expect(proposta).toHaveText(/35\?\s*PROPOSTA/)
-    await proposta.click()
-    await expect(proposta).toHaveCount(0)
-    await expect(page.getByText('35', { exact: true })).toBeVisible()
+    // Il peso proposto («35?») è stato tolto il 3/12/2026.
+    await expect(page.getByText(/PROPOSTA/)).toHaveCount(0)
+    await expect(page.getByText('—').first()).toBeVisible()
+    // La settimana scorsa 30 kg: + dà 32,5 (il passo della panca), non 35+2,5.
+    await page.getByRole('button', { name: 'Più 2,5 chili' }).first().click()
     await expect.poll(() => page.evaluate(() =>
-      window.__dbFinto.client_loads.find(l => l.client_id === 'p1' && l.cycle_exercise_id === 's2_e2' && l.week === 10)?.kg)).toBe(35)
-    expect(await scorreDiLato(page)).toBe(false)
+      window.__dbFinto.client_loads.find(l => l.client_id === 'p1' && l.cycle_exercise_id === 's2_e2' && l.week === 10)?.kg)).toBe(32.5)
     expect(errori).toEqual([])
   })
 
