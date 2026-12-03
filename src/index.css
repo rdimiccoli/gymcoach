@@ -290,6 +290,35 @@ button { cursor: pointer; }
 @keyframes passo-avanti   { from { transform: translateX(36px);  opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes passo-indietro { from { transform: translateX(-36px); opacity: 0 } to { transform: none; opacity: 1 } }
 
+/* ═══ IL PASSAGGIO FRA LE PAGINE ═════════════════════════════════════════
+   Andando avanti la pagina nuova entra da destra, tornando indietro da
+   sinistra; dal menu in basso si dissolve. Il menu resta fermo. Le classi
+   le mette src/lib/passaggio.js, solo dove il browser sa fare le
+   transizioni (View Transitions): altrove la pagina cambia di colpo, come
+   prima.
+   ═════════════════════════════════════════════════════════════════════════ */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 170ms; }
+html[data-passaggio="avanti"]::view-transition-old(root)   { animation: 180ms ease-in both pagina-esce-a-sinistra; }
+html[data-passaggio="avanti"]::view-transition-new(root)   { animation: 240ms cubic-bezier(.2,.8,.2,1) both pagina-entra-da-destra; }
+html[data-passaggio="indietro"]::view-transition-old(root) { animation: 180ms ease-in both pagina-esce-a-destra; }
+html[data-passaggio="indietro"]::view-transition-new(root) { animation: 240ms cubic-bezier(.2,.8,.2,1) both pagina-entra-da-sinistra; }
+@keyframes pagina-entra-da-destra   { from { transform: translateX(40px);  opacity: 0 } }
+@keyframes pagina-entra-da-sinistra { from { transform: translateX(-40px); opacity: 0 } }
+@keyframes pagina-esce-a-sinistra   { to   { transform: translateX(-24px); opacity: 0 } }
+@keyframes pagina-esce-a-destra     { to   { transform: translateX(24px);  opacity: 0 } }
+
+/* Il menu non si muove: cambia solo la voce accesa. */
+.barra-navigazione { view-transition-name: barra-navigazione; }
+::view-transition-group(barra-navigazione),
+::view-transition-old(barra-navigazione),
+::view-transition-new(barra-navigazione) { animation: none; }
+::view-transition-old(barra-navigazione) { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
 /* Il pallino verde di «ORA IN CORSO», in Home: respira piano, come una
    spia accesa. */
 .battito { animation: respiro 2.2s ease-in-out infinite; }

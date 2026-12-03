@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { conPassaggio } from './lib/passaggio'
 import Login from './pages/Login'
 import Home from './pages/Home'
 import TurnDetail from './pages/TurnDetail'
@@ -183,7 +184,7 @@ export default function App() {
       }
       const current = stackRef.current
       if (current.length > 1) {
-        setStack(prev => prev.slice(0, -1))
+        conPassaggio('indietro', () => setStack(prev => prev.slice(0, -1)))
         window.history.pushState({ gymcoach: true }, '')
       } else {
         window.history.pushState({ gymcoach: true }, '')
@@ -290,9 +291,11 @@ export default function App() {
     setNovita(null)
   }
 
-  const navigate = (page, params = {}) => setStack(prev => [...prev, { page, params }])
-  const goBack = () => setStack(prev => prev.length > 1 ? prev.slice(0, -1) : prev)
-  const goHome = () => setStack(HOME)
+  // Ogni cambio di pagina passa da conPassaggio: avanti entra da destra,
+  // indietro da sinistra, il menu in basso dissolve (vedi passaggio.js).
+  const navigate = (page, params = {}, verso = 'avanti') => conPassaggio(verso, () => setStack(prev => [...prev, { page, params }]))
+  const goBack = () => conPassaggio('indietro', () => setStack(prev => prev.length > 1 ? prev.slice(0, -1) : prev))
+  const goHome = () => conPassaggio('indietro', () => setStack(HOME))
 
   // Dall'email: la pagina RISPONDI, anche senza essere entrati nell'app.
   if (daRispondere) {

@@ -33,6 +33,7 @@ import MiniLinea from '../components/MiniLinea'
 import NuovaDaFinita from '../components/NuovaDaFinita'
 import { Icona, IconaTesto } from '../components/Icone'
 import { contaPesi, contaPersoneFatte, andamentoPersona } from '../lib/conteggio'
+import { pulsantePrincipale, pulsanteAnnulla } from '../lib/kit'
 
 
 
@@ -1020,7 +1021,7 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
 
   return (
     <div className="foglio-entra" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '20px 16px 32px', zIndex: 50, maxHeight: altezzaSchermo(85), overflowY: 'auto' }}>
-      <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '2px' }}>
+      <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '24px', fontWeight: '900', color: '#fff', letterSpacing: '0.5px', marginBottom: '2px' }}>
         {/* Cognome prima, come nell'elenco da cui si arriva qui: toccare
             «Esposito Vincenzo» e ritrovarsi «VINCENZO ESPOSITO» in testa fa
             dubitare di aver aperto la persona giusta. */}
@@ -1043,7 +1044,7 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
         const prev = getPrevLoad(ex)
         const val = kgMap[ex.id]
         return (
-          <div key={ex.id} style={{ marginBottom: '14px', background: 'var(--sup)', border: '1px solid var(--sup-alta)', borderRadius: '8px', padding: '14px' }}>
+          <div key={ex.id} style={{ marginBottom: '14px', background: 'var(--sup)', border: '1px solid var(--sup-alta)', borderRadius: 'var(--r-card)', padding: '14px' }}>
             <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '700', color: 'var(--testo-forte)', letterSpacing: '0.5px', marginBottom: '4px' }}>
               {ex?.exercises?.name?.toUpperCase() ?? ''}
             </div>
@@ -1053,7 +1054,7 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
             {prev ? (
               <button type="button" onClick={() => setKgMap(m => ({ ...m, [ex.id]: Number(prev.kg) }))}
                 aria-label={`Usa il carico precedente, ${prev.kg} chili`}
-                style={{ display: 'inline-flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap', background: 'var(--acc-fondo-forte)', border: '1px solid var(--acc-bordo-forte)', borderRadius: '5px', padding: '6px 10px', marginBottom: '12px', cursor: 'pointer', textAlign: 'left' }}>
+                style={{ display: 'inline-flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap', minHeight: '44px', background: 'var(--acc-fondo-forte)', border: '1px solid var(--acc-bordo-forte)', borderRadius: '12px', padding: '8px 12px', marginBottom: '12px', cursor: 'pointer', textAlign: 'left' }}>
                 <span style={{ color: 'var(--testo-chiaro)', fontSize: '14px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>{prev.scheda !== undefined ? 'SCHEDA PREC.' : 'PREC.'}</span>
                 <span style={{ color: '#fff', fontSize: '20px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800' }}>{prev.kg} kg</span>
                 {prev.reps
@@ -1071,7 +1072,7 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
                 type="number" value={val} inputMode="decimal"
                 placeholder={prev ? String(prev.kg) : '—'}
                 onChange={e => handleManualInput(ex.id, e.target.value)}
-                style={{ flex: 1, minWidth: 0, background: 'var(--sup-alta)', border: '1px solid var(--bordo-forte)', borderRadius: '4px', padding: '12px', color: '#fff', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '28px', fontWeight: '900', textAlign: 'center', outline: 'none' }}
+                style={{ flex: 1, minWidth: 0, background: 'var(--sup-alta)', border: '1px solid var(--bordo-forte)', borderRadius: 'var(--r-pulsante)', padding: '10px', color: '#fff', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '34px', fontWeight: '900', textAlign: 'center', outline: 'none' }}
               />
               <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', color: 'var(--testo-debole)', fontWeight: '700' }}>KG</div>
             </div>
@@ -1082,9 +1083,9 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
                 <button key={label} onClick={() => change(ex.id, delta)} style={{
                   background: delta > 0 ? 'var(--acc-riempimento)' : 'var(--sup-alta)',
                   border: `1px solid ${delta > 0 ? 'var(--acc-bordo)' : 'var(--bordo)'}`,
-                  borderRadius: '4px', padding: '9px 4px',
+                  borderRadius: '12px', minHeight: '50px', padding: '0 4px',
                   color: delta > 0 ? 'var(--accento)' : 'var(--testo-chiaro)',
-                  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '700'
+                  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '19px', fontWeight: '800'
                 }}>{label}</button>
               ))}
             </div>
@@ -1101,7 +1102,7 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
                 width: '100%', marginTop: '10px', boxSizing: 'border-box',
                 background: 'var(--sup)',
                 border: `1px solid ${noteMap[ex.id]?.trim() ? 'rgba(234,179,8,0.35)' : 'var(--bordo)'}`,
-                borderRadius: '4px', padding: '10px 12px',
+                borderRadius: '12px', padding: '10px 12px',
                 color: '#fff', fontSize: '16px', lineHeight: 1.4,
                 outline: 'none', resize: 'vertical', fontFamily: 'inherit',
               }}
@@ -1112,18 +1113,18 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
 
       {noteDaCancellare ? (<>
         <AvvisoRosso perdite={noteDaCancellare} />
-        <button onClick={() => handleSave(true)} style={{ background: 'rgba(239,68,68,0.9)', border: 'none', color: '#fff', width: '100%', padding: '15px', borderRadius: '4px', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '15px', fontWeight: '800', letterSpacing: '1.5px' }}>
+        <button onClick={() => handleSave(true)} style={{ ...pulsantePrincipale, background: 'rgba(239,68,68,0.9)', fontSize: '18px' }}>
           SÌ, SALVA E CANCELLA {noteDaCancellare.length === 1 ? 'LA NOTA' : 'LE NOTE'}
         </button>
         <button onClick={() => setNoteDaCancellare(null)} style={{ background: 'transparent', border: 'none', color: 'var(--testo-medio)', width: '100%', padding: '10px', fontSize: '14px', marginTop: '4px' }}>
           Torna indietro (la nota resta)
         </button>
       </>) : (
-      <button onClick={() => handleSave()} style={{ background: 'var(--accento)', border: 'none', color: '#fff', width: '100%', padding: '15px', borderRadius: '4px', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', fontWeight: '800', letterSpacing: '2px' }}>
+      <button onClick={() => handleSave()} style={pulsantePrincipale}>
         SALVA CARICHI ✓
       </button>
       )}
-      <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--testo-fioco)', width: '100%', padding: '10px', fontSize: '14px', marginTop: '4px' }}>
+      <button onClick={onClose} style={pulsanteAnnulla}>
         Annulla
       </button>
     </div>

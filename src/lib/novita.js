@@ -27,6 +27,59 @@
 
 export const NOVITA = [
   {
+    id: '2026-12-03-3',
+    data: '3 dicembre',
+    schede: [
+      {
+        icona: '🎨',
+        titolo: 'L\'APP SI È RIFATTA IL LOOK',
+        testo: 'Stesso nero, stesso arancione, ma tutto più grande e più tondo: pulsanti alti, numeri grossi, e icone disegnate al posto delle faccine. Roger ci teneva parecchio.',
+        dove: ['DAPPERTUTTO'],
+        nota: 'Non si è spostato niente di importante: i pulsanti di sempre sono dove li cercate.',
+      },
+      {
+        icona: '🏠',
+        titolo: 'LA HOME TI DICE COSA C\'È ADESSO',
+        testo: 'In cima c\'è il turno in corso, grande, con il cerchio dei pesi già segnati oggi e il pulsante APRI IL TURNO. Sotto, il prossimo turno con quanto manca: «tra 1 h 25\'».',
+        dove: ['HOME'],
+        nota: 'Gli altri turni sono più sotto, in righe più piccole: si aprono come prima.',
+      },
+      {
+        icona: '🏋️',
+        titolo: 'LA SEDUTA, UN ESERCIZIO ALLA VOLTA',
+        testo: 'In alto ci sono le linguette degli esercizi, con quanti hanno già finito («1/3»). Tocca la linguetta: sotto trovi le persone, con il peso grande e i tasti − e + belli larghi.',
+        dove: ['APRI UN TURNO', 'TOCCA UN ESERCIZIO IN ALTO'],
+        nota: 'Il cerchio in cima dice quanti pesi hai segnato su quanti ne servono oggi.',
+      },
+      {
+        icona: '📈',
+        titolo: 'LA LINEA DELLE SETTIMANE',
+        testo: 'Accanto a PREC. c\'è una linea piccola: come sono andati i pesi, settimana dopo settimana. Sale? Bene. Piatta da un mese? Forse è ora di spingere.',
+        dove: ['APRI UN TURNO', 'ACCANTO A PREC.'],
+      },
+      {
+        icona: '👉',
+        titolo: 'DETTAGLI E FRECCE NEI TRE PUNTINI',
+        testo: 'DETTAGLI e le frecce per spostare una persona ora stanno nel tasto ⋯ accanto al nome. Per i mezzi chili e le note basta anche toccare il numero del peso.',
+        dove: ['APRI UN TURNO', '⋯ ACCANTO AL NOME'],
+      },
+      {
+        icona: '📋',
+        titolo: 'LA NUOVA SCHEDA DA QUELLA FINITA',
+        testo: 'Quando una scheda finisce, tocca NUOVA SCHEDA DA QUESTA: nasce la nuova con gli stessi esercizi, le stesse persone e gli stessi giorni. Il nome è già proposto, si cambia se vuoi.',
+        dove: ['HOME', 'NUOVA SCHEDA DA QUESTA'],
+        nota: 'I pesi della vecchia non si perdono: nella nuova li vedi accanto a ogni casella, come SCHEDA PREC. La vecchia la trovi sempre in SCHEDE.',
+      },
+      {
+        icona: '✨',
+        titolo: 'LE PAGINE SCIVOLANO',
+        testo: 'Andando avanti la pagina nuova entra da destra, tornando indietro da sinistra: si capisce sempre da che parte si sta andando.',
+        dove: ['DAPPERTUTTO'],
+        nota: 'Su qualche iPad e iPhone più vecchio le pagine cambiano di colpo, come prima: va bene uguale.',
+      },
+    ],
+  },
+  {
     id: '2026-12-03-2',
     data: '3 dicembre',
     schede: [

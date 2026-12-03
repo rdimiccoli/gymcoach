@@ -17,13 +17,15 @@ import { IconaHome, IconaSchede, IconaTurni, IconaAtleti, IconaImpostazioni } fr
  * Il nome del file resta BottomNav perché è richiamato in dieci pagine e
  * rinominarlo sarebbe un diff enorme per zero sostanza.
  */
+// Passando da una voce all'altra la pagina si dissolve, invece di
+// scorrere come quando si va avanti dentro una sezione (vedi passaggio.js).
 export default function BottomNav({ active, navigate, goHome }) {
   const items = [
     { id: 'home',     Icona: IconaHome,          label: 'HOME',    action: goHome },
-    { id: 'cycles',   Icona: IconaSchede,        label: 'SCHEDE',  action: () => navigate('cycles') },
-    { id: 'turns',    Icona: IconaTurni,         label: 'TURNI',   action: () => navigate('turns') },
-    { id: 'athletes', Icona: IconaAtleti,        label: 'ATLETI',  action: () => navigate('athletes') },
-    { id: 'settings', Icona: IconaImpostazioni,  label: 'IMPOST.', action: () => navigate('settings') },
+    { id: 'cycles',   Icona: IconaSchede,        label: 'SCHEDE',  action: () => navigate('cycles', {}, 'cambio') },
+    { id: 'turns',    Icona: IconaTurni,         label: 'TURNI',   action: () => navigate('turns', {}, 'cambio') },
+    { id: 'athletes', Icona: IconaAtleti,        label: 'ATLETI',  action: () => navigate('athletes', {}, 'cambio') },
+    { id: 'settings', Icona: IconaImpostazioni,  label: 'IMPOST.', action: () => navigate('settings', {}, 'cambio') },
   ]
   return (
     <div className="barra-navigazione">
