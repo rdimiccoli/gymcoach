@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { Icona, nomiIcone } from './Icone'
 
 /**
  * Il pulsante ⋮ e la sua tendina.
@@ -20,9 +21,14 @@ import { useState, useRef, useEffect } from 'react'
  * nello stesso sistema anche con lo zoom.
  *
  * `voci`: [{ icona, testo, azione, pericolo? }] — le voci false si saltano,
- * così chi chiama può scrivere `attiva && { ... }`.
+ * così chi chiama può scrivere `attiva && { ... }`. `icona` è il nome di
+ * un'icona disegnata («cestino», vedi Icone.jsx); un'emoji va ancora bene.
+ *
+ * `orizzontale`: i tre puntini in fila (⋯) invece che in colonna (⋮). Nella
+ * seduta stanno accanto al nome di ogni persona, dove la colonna sembrava
+ * una virgola.
  */
-export default function MenuPuntini({ voci, etichetta = 'Altre azioni' }) {
+export default function MenuPuntini({ voci, etichetta = 'Altre azioni', orizzontale = false }) {
   const [aperto, setAperto] = useState(false)
   const [versoAlto, setVersoAlto] = useState(false)
   const pulsante = useRef(null)
@@ -56,7 +62,7 @@ export default function MenuPuntini({ voci, etichetta = 'Altre azioni' }) {
       <button ref={pulsante} type="button" onClick={apriChiudi}
         aria-label={etichetta} aria-haspopup="menu" aria-expanded={aperto}
         style={{ ...stilePulsante, ...(aperto ? stileAcceso : null) }}>
-        ⋮
+        <Icona nome="puntini" size={22} style={orizzontale ? undefined : { transform: 'rotate(90deg)' }} />
       </button>
 
       {aperto && (
@@ -78,7 +84,9 @@ export default function MenuPuntini({ voci, etichetta = 'Altre azioni' }) {
                 // un tocco impreciso sulla voce sopra non deve arrivarci.
                 ...(v.pericolo ? { color: '#f87171', borderTop: i > 0 ? '1px solid var(--bordo)' : 'none', marginTop: i > 0 ? '4px' : 0 } : null),
               }}>
-              <span style={{ width: '24px', textAlign: 'center', flexShrink: 0 }}>{v.icona}</span>
+              <span style={{ width: '24px', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+                {typeof v.icona === 'string' && nomiIcone.includes(v.icona) ? <Icona nome={v.icona} size={20} /> : v.icona}
+              </span>
               <span>{v.testo}</span>
             </button>
           ))}
@@ -92,19 +100,19 @@ export default function MenuPuntini({ voci, etichetta = 'Altre azioni' }) {
 const ALTEZZA_STIMATA = 290
 
 const stilePulsante = {
-  width: '44px', height: '44px', padding: 0,
-  background: 'var(--sup-alta)', border: '1px solid var(--bordo)', borderRadius: '4px',
-  color: '#fff', fontSize: '20px', fontWeight: '700', lineHeight: 1, cursor: 'pointer',
+  width: '44px', height: '44px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+  background: 'var(--sup-alta)', border: '1px solid var(--bordo)', borderRadius: 'var(--r-xl)',
+  color: '#fff', lineHeight: 1, cursor: 'pointer',
 }
 const stileAcceso = { background: 'var(--acc-riempimento)', border: '1px solid var(--accento)', color: 'var(--accento)' }
 const stileTendina = {
   position: 'absolute', right: 0, zIndex: 40, minWidth: '210px',
-  background: 'var(--superficie-modale)', border: '1px solid var(--bordo-forte)', borderRadius: '8px',
+  background: 'var(--superficie-modale)', border: '1px solid var(--bordo-forte)', borderRadius: 'var(--r-xl)',
   padding: '4px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
 }
 const stileVoce = {
   display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '48px',
-  padding: '0 12px', background: 'transparent', border: 'none', borderRadius: '6px',
+  padding: '0 12px', background: 'transparent', border: 'none', borderRadius: '8px',
   color: '#fff', textAlign: 'left', cursor: 'pointer',
   fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', fontWeight: '700', letterSpacing: '0.5px',
 }

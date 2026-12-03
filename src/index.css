@@ -77,6 +77,11 @@
   --r-lg: 8px;
   --r-xl: 12px;
   --r-foglio: 16px 16px 0 0;
+  /* Il kit grafico del 3/12/2026 (vedi src/lib/kit.js): pulsanti e card
+     più tondi, come nei bozzetti approvati. */
+  --r-pulsante: 14px;
+  --r-card: 16px;
+  --r-card-grande: 20px;
 
   /* ── quanto è grande tutto ──────────────────────────────────────────
      L'app è disegnata per un telefono: misure in pixel, pensate per un
@@ -285,12 +290,16 @@ button { cursor: pointer; }
 @keyframes passo-avanti   { from { transform: translateX(36px);  opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes passo-indietro { from { transform: translateX(-36px); opacity: 0 } to { transform: none; opacity: 1 } }
 
+/* Il pallino verde di «ORA IN CORSO», in Home: respira piano, come una
+   spia accesa. */
+.battito { animation: respiro 2.2s ease-in-out infinite; }
+
 /* Chi sul telefono ha chiesto meno movimento non vede niente di tutto
    questo: le cose compaiono e basta, come prima. */
 @media (prefers-reduced-motion: reduce) {
   .salto, .lampo-salvato, .record-entra, .record-entra::after,
   .foglio-entra, .velo-entra, .tendina-entra,
-  .passo-avanti, .passo-indietro { animation: none !important }
+  .passo-avanti, .passo-indietro, .battito { animation: none !important }
 }
 
 /* ═══ IL MENU ═════════════════════════════════════════════════════════════

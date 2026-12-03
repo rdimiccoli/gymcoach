@@ -1,7 +1,9 @@
 import { settimanaDaCalendario } from '../lib/schede'
 import { settimaneDi } from '../lib/settimane'
 import { comePulsante } from '../lib/stile'
-import { statoScheda, turnoInCorso } from '../lib/avvisiTurno'
+import { statoScheda, orarioDi } from '../lib/avvisiTurno'
+import { condensato } from '../lib/kit'
+import { Icona } from './Icone'
 
 /**
  * La card di un turno nella schermata iniziale.
@@ -20,6 +22,11 @@ import { statoScheda, turnoInCorso } from '../lib/avvisiTurno'
  * `senzaScheda`: quante persone del turno non sono in nessuna scheda attiva —
  * l'unico avviso rimasto, perché segnala qualcuno che in allenamento non
  * comparirebbe da nessuna parte.
+ *
+ * Dal 3/12/2026 (bozzetti approvati da Ruggiero) è una riga compatta: ora a
+ * sinistra, tipo e scheda in mezzo. Il turno in corso e il prossimo non
+ * passano di qui: hanno le loro card in cima alla Home (TurnoInCorso.jsx,
+ * ProssimoTurno.jsx).
  */
 export default function CardTurno({
   turno, scheda, atlete = [], mostraOrario = true, mostraConteggio = mostraOrario,
@@ -30,143 +37,73 @@ export default function CardTurno({
 
   // L'orario è l'identificatore vero del turno: è così che le coach lo chiamano
   // fra loro. Il nome completo («09:00 — Femminile») è ridondante.
-  const orario = turno.time || turno.name?.split('—')[0]?.trim() || ''
+  const orario = orarioDi(turno)
   const tipo = turno.type || turno.name?.split('—')[1]?.trim() || ''
-  // Il turno di adesso si accende: il tablet passato di mano apre quello
-  // giusto senza cercarlo. Solo sulla prima card del turno.
-  const adesso = mostraOrario && turnoInCorso(orario)
   const stato = altreSchede.length === 0 ? statoScheda(scheda) : null
 
+  // La riga piccola sotto il titolo: scheda, settimana, persone. La fine
+  // della scheda in giallo, che si veda senza leggere tutto.
+  const pezzi = []
+  if (scheda && (mostraOrario || ospiti)) pezzi.push(scheda.name)
+  if (altreSchede.length > 0) pezzi.push(`+ ${altreSchede.join(' · ')}`)
+  else if (stato === 'finita') pezzi.push(<span key="s" style={{ color: 'var(--attenzione)', fontWeight: '700' }}>finita</span>)
+  else if (stato === 'ultima') pezzi.push(<span key="s" style={{ color: 'var(--attenzione)', fontWeight: '700' }}>ultima settimana</span>)
+  else if (settimana) pezzi.push(`settimana ${settimana} di ${totale}`)
+  if (provenienza) pezzi.push(`dal turno ${provenienza}`)
+  if (mostraConteggio && atlete.length > 0) pezzi.push(`${atlete.length} ${atlete.length === 1 ? 'persona' : 'persone'}`)
+
   return (
-    <button type="button" onClick={onApri} style={adesso ? { ...card, boxShadow: '0 0 0 2px var(--accento)' } : card}
-      aria-label={adesso ? `${orario}, turno in corso` : undefined}>
-      <div style={{ display: 'flex', alignItems: 'stretch', gap: '14px' }}>
+    <button type="button" onClick={onApri} style={card}>
+      <span style={{ width: '58px', flexShrink: 0 }}>
+        {mostraOrario ? (
+          <span style={{ display: 'block', fontFamily: condensato, fontSize: '23px', fontWeight: '900', color: '#fff', lineHeight: 1 }}>{orario}</span>
+        ) : (
+          // Secondo giro: stesso turno, altra scheda attiva — oppure qualcuno
+          // venuto da un altro turno. Senza questo segno sembrerebbero turni
+          // diversi allo stesso orario.
+          <span style={{ display: 'block', fontFamily: condensato, fontSize: '14px', fontWeight: '800', letterSpacing: '1px', color: ospiti ? 'var(--accento)' : 'var(--testo-debole)' }}>
+            {ospiti ? (ospiti.length === 1 ? 'OSPITE' : 'OSPITI') : 'ANCHE'}
+          </span>
+        )}
+      </span>
 
-        <div style={{ flexShrink: 0, minWidth: '64px' }}>
-          {mostraOrario ? (
-            <>
-              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '30px', fontWeight: '900', color: 'var(--accento)', lineHeight: 1, letterSpacing: '0.5px' }}>
-                {orario}
-              </div>
-              <div style={{ color: 'var(--testo-debole)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', letterSpacing: '1px', marginTop: '4px' }}>
-                {tipo.toUpperCase()}
-              </div>
-            </>
-          ) : (
-            // Secondo giro: stesso turno, altra scheda attiva — oppure qualcuno
-            // venuto da un altro turno. Senza questo segno sembrerebbero turni
-            // diversi allo stesso orario.
-            <div style={{ color: ospiti ? 'var(--accento)' : 'var(--testo-fioco)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: ospiti ? '800' : '400', letterSpacing: '1px', paddingTop: '4px' }}>
-              ↳ {ospiti ? (ospiti.length === 1 ? 'OSPITE' : 'OSPITI') : 'ANCHE'}
-            </div>
-          )}
-        </div>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={titolo}>
+          {ospiti ? ospiti.join(', ') : mostraOrario ? (tipo.toUpperCase() || scheda?.name || '') : scheda?.name}
+        </span>
+        {scheda ? (
+          pezzi.length > 0 && (
+            <span style={dettagli}>
+              {pezzi.map((p, i) => <span key={i}>{i > 0 && ' · '}{p}</span>)}
+            </span>
+          )
+        ) : (
+          <span style={dettagli}>
+            Nessuna scheda attiva · {atlete.length > 0 ? `${atlete.length} ${atlete.length === 1 ? 'persona' : 'persone'} in attesa` : 'creane una da SCHEDE'}
+          </span>
+        )}
+        {senzaScheda > 0 && (
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '5px', color: 'var(--attenzione)', fontFamily: condensato, fontSize: '14px', fontWeight: '800', letterSpacing: '0.5px' }}>
+            <Icona nome="attenzione" size={16} />
+            {senzaScheda} {senzaScheda === 1 ? 'PERSONA' : 'PERSONE'} SENZA SCHEDA
+          </span>
+        )}
+      </span>
 
-        <div style={{ width: '1px', background: 'var(--sup-alta)', flexShrink: 0 }} />
-
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {scheda ? (
-            <>
-              {ospiti && (
-                <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '700', color: '#fff', letterSpacing: '0.3px', lineHeight: 1.2 }}>
-                  {ospiti.join(', ')}
-                </div>
-              )}
-              <div style={ospiti
-                ? { color: 'var(--testo-medio)', fontSize: '14px', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
-                : { fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '700', color: '#fff', letterSpacing: '0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {scheda.name}
-              </div>
-
-              {/* Il turno ha più schede attive e si apre per atleta: la barra
-                  delle settimane mostrerebbe quella di una sola, e le altre
-                  sarebbero a un punto diverso. Meglio dire quante sono. */}
-              {altreSchede.length > 0 && (
-                <div style={{ color: 'var(--testo-debole)', fontSize: '13px', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  + {altreSchede.join(' · ')}
-                </div>
-              )}
-
-              {settimana && altreSchede.length === 0 && <BarraSettimane settimana={settimana} totale={totale} />}
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '8px' }}>
-                {settimana && altreSchede.length === 0 && (
-                  <span style={{ color: 'var(--testo-forte)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
-                    SETTIMANA {settimana} DI {totale}
-                  </span>
-                )}
-                {altreSchede.length > 0 && (
-                  <span style={{ color: 'var(--testo-forte)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
-                    {altreSchede.length + 1} SCHEDE ATTIVE
-                  </span>
-                )}
-                {provenienza && (
-                  <span style={{ color: 'var(--testo-debole)', fontSize: '13px' }}>dal turno {provenienza}</span>
-                )}
-                {mostraConteggio && atlete.length > 0 && (
-                  <span style={{ color: 'var(--testo-debole)', fontSize: '13px' }}>
-                    {atlete.length} {atlete.length === 1 ? 'persona' : 'persone'}
-                  </span>
-                )}
-              </div>
-              {(adesso || stato) && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
-                  {adesso && <span style={{ ...distintivo, ...arancione }}>ORA IN CORSO</span>}
-                  {stato === 'ultima' && <span style={{ ...distintivo, ...giallo }}>ULTIMA SETTIMANA</span>}
-                  {stato === 'finita' && <span style={{ ...distintivo, ...rosso }}>FINITA · PREPARA LA NUOVA</span>}
-                </div>
-              )}
-              {senzaScheda > 0 && (
-                <div style={{ color: 'var(--attenzione)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px', marginTop: '6px' }}>
-                  ⚠ {senzaScheda} {senzaScheda === 1 ? 'PERSONA' : 'PERSONE'} SENZA SCHEDA
-                </div>
-              )}
-            </>
-          ) : (
-            <div style={{ paddingTop: '3px' }}>
-              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', fontWeight: '700', color: 'var(--testo-medio)', letterSpacing: '0.3px' }}>
-                Nessuna scheda attiva
-              </div>
-              <div style={{ color: 'var(--testo-debole)', fontSize: '13px', marginTop: '3px' }}>
-                {atlete.length > 0 ? `${atlete.length} ${atlete.length === 1 ? 'persona' : 'persone'} in attesa` : 'Creane una da SCHEDE'}
-              </div>
-              {adesso && <div style={{ marginTop: '8px' }}><span style={{ ...distintivo, ...arancione }}>ORA IN CORSO</span></div>}
-            </div>
-          )}
-        </div>
-
-        <div style={{ color: 'var(--testo-fioco)', fontSize: '20px', alignSelf: 'center', flexShrink: 0 }}>›</div>
-      </div>
+      <Icona nome="avanti" size={20} spessore={2.4} style={{ color: 'var(--testo-fioco)' }} />
     </button>
   )
 }
 
-/** Una tacca per settimana: a che punto siamo, senza doverlo leggere. */
-function BarraSettimane({ settimana, totale }) {
-  return (
-    <div style={{ display: 'flex', gap: '3px', marginTop: '9px' }} aria-hidden="true">
-      {Array.from({ length: totale }, (_, i) => i + 1).map(n => (
-        <div key={n} style={{
-          flex: 1, height: '4px', borderRadius: '2px',
-          background: n <= settimana ? 'var(--accento)' : 'var(--sup-alta)',
-        }} />
-      ))}
-    </div>
-  )
-}
-
-const distintivo = {
-  display: 'inline-block', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '13px', fontWeight: '800',
-  letterSpacing: '1px', padding: '2px 8px', borderRadius: '4px', whiteSpace: 'nowrap',
-}
-const arancione = { color: 'var(--accento)', background: 'var(--acc-riempimento)', border: '1px solid var(--acc-bordo-forte)' }
-const giallo = { color: 'var(--attenzione)', background: 'rgba(234,179,8,0.12)', border: '1px solid rgba(234,179,8,0.45)' }
-const rosso = { color: '#ff8a7a', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)' }
-
 const card = {
   ...comePulsante,
-  width: '100%', textAlign: 'left', cursor: 'pointer',
+  display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box',
+  width: '100%', minHeight: '60px', textAlign: 'left', cursor: 'pointer',
   background: 'var(--sup)', border: '1px solid var(--sup-alta)',
-  borderLeft: '3px solid var(--accento)',
-  borderRadius: '8px', padding: '15px 14px', marginBottom: '9px',
+  borderRadius: 'var(--r-pulsante)', padding: '10px 14px', marginBottom: '8px',
 }
+const titolo = {
+  display: 'block', fontFamily: condensato, fontSize: '19px', fontWeight: '800', color: '#fff',
+  letterSpacing: '0.3px', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+}
+const dettagli = { display: 'block', color: 'var(--testo-medio)', fontSize: '14px', marginTop: '2px', lineHeight: 1.35 }

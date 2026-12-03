@@ -27,10 +27,13 @@ const scorreDiLato = page => page.evaluate(() => document.documentElement.scroll
 test.describe('telefono', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('Home: turno in corso, scheda finita, chi non si vede', async ({ page }) => {
+  test('Home: turno in corso, scheda finita, il prossimo, chi non si vede', async ({ page }) => {
     const errori = await apri(page)
     await expect(page.getByText('ORA IN CORSO')).toBeVisible()
-    await expect(page.getByText('FINITA · PREPARA LA NUOVA')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'APRI IL TURNO' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'NUOVA SCHEDA DA QUESTA' })).toBeVisible()
+    // Il turno delle 19:00 è il prossimo, con quanto manca.
+    await expect(page.getByRole('button', { name: /^Prossimo turno: 19:00, tra \d+ h/ })).toBeVisible()
     await expect(page.getByText(/NON SI VEDONO DA 3 SETTIMANE · 1/)).toBeVisible()
     await expect(page.getByRole('button', { name: /Spira Luca/ })).toBeVisible()
     expect(await scorreDiLato(page)).toBe(false)
@@ -39,18 +42,21 @@ test.describe('telefono', () => {
 
   test('seduta: settimana extra, +2,5, PREC. che si copia', async ({ page }) => {
     const errori = await apri(page)
-    await page.getByText('13:30').first().click()
+    await page.getByRole('button', { name: 'APRI IL TURNO' }).click()
     await expect(page.getByText('SCHEDA FINITA')).toBeVisible()
-    await expect(page.getByText(/SETTIMANA\s*10\s*· EXTRA/)).toBeVisible()
-    await page.getByRole('button', { name: /^Squat$/ }).click()
+    await expect(page.getByText(/settimana 10, extra/)).toBeVisible()
+    // L'anello in cima: 3 persone per 4 esercizi del giorno 1, nessuno segnato.
+    await expect(page.getByRole('img', { name: '0 pesi segnati su 12' })).toBeVisible()
+    await page.getByRole('tab', { name: /^Squat$/ }).click()
     // PREC. si tocca: 52,5 diventa il peso di oggi
     await page.getByRole('button', { name: /Rifai il peso della volta prima: 4x8, 52.5/ }).click()
-    await expect(page.getByText('✓').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Peso di oggi: 52.5 chili/ })).toBeVisible()
     // il + sale di 2,5 (lo squat di Marco va a salti di 2,5)
     const piu = page.getByRole('button', { name: 'Più 2,5 chili' }).first()
     await expect(piu).toHaveText('+2,5')
     await piu.click()
     await expect(page.getByText('55', { exact: true })).toBeVisible()
+    await expect(page.getByRole('img', { name: '1 pesi segnati su 12' })).toBeVisible()
     expect(await scorreDiLato(page)).toBe(false)
     expect(errori).toEqual([])
   })
@@ -88,7 +94,7 @@ test.describe('telefono', () => {
   test('la casella vuota mostra il trattino, e + parte dalla volta prima', async ({ page }) => {
     const errori = await apri(page)
     await page.getByText('13:30').first().click()
-    await page.getByRole('button', { name: /^Panca piana$/ }).click()
+    await page.getByRole('tab', { name: /^Panca piana$/ }).click()
     // Il peso proposto («35?») è stato tolto il 3/12/2026.
     await expect(page.getByText(/PROPOSTA/)).toHaveCount(0)
     await expect(page.getByText('—').first()).toBeVisible()
@@ -96,6 +102,42 @@ test.describe('telefono', () => {
     await page.getByRole('button', { name: 'Più 2,5 chili' }).first().click()
     await expect.poll(() => page.evaluate(() =>
       window.__dbFinto.client_loads.find(l => l.client_id === 'p1' && l.cycle_exercise_id === 's2_e2' && l.week === 10)?.kg)).toBe(32.5)
+    expect(errori).toEqual([])
+  })
+
+  test('nuova scheda da quella finita: con un tocco, dalla Home', async ({ page }) => {
+    const errori = await apri(page)
+    await page.getByRole('button', { name: 'NUOVA SCHEDA DA QUESTA' }).click()
+    // Il nome è già proposto, il giorno è oggi.
+    await expect(page.getByLabel('NOME')).toHaveValue('Scheda Forza II')
+    await expect(page.getByLabel('COMINCIA IL')).toHaveValue('2026-11-27')
+    await page.getByRole('button', { name: 'CREA LA NUOVA SCHEDA' }).click()
+    await expect(page.getByRole('heading', { name: '«Scheda Forza II» È PRONTA' })).toBeVisible()
+    await page.getByRole('button', { name: 'VA BENE COSÌ' }).click()
+    // In Home ora c'è la nuova, alla settimana 1, e la finita non c'è più.
+    await expect(page.getByText('Scheda Forza II', { exact: true })).toBeVisible()
+    await expect(page.getByText(/settimana 1 di 8/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'NUOVA SCHEDA DA QUESTA' })).toHaveCount(0)
+    const db = await page.evaluate(() => {
+      const d = window.__dbFinto
+      const nuova = d.cycles.find(c => c.name === 'Scheda Forza II')
+      return {
+        vecchiaAttiva: d.cycles.find(c => c.id === 's2').is_active,
+        nuova: { turn_id: nuova.turn_id, start_date: nuova.start_date, settimane: nuova.settimane, giorni: nuova.giorni, is_active: nuova.is_active },
+        esercizi: d.cycle_exercises.filter(e => e.cycle_id === nuova.id).map(e => `${e.day}:${e.exercise_id}:${e.superset_group || ''}`),
+        // I pesi non si copiano: un peso copiato sembrerebbe un allenamento fatto.
+        pesi: d.client_loads.filter(l => d.cycle_exercises.find(e => e.id === l.cycle_exercise_id)?.cycle_id === nuova.id).length,
+      }
+    })
+    expect(db).toEqual({
+      vecchiaAttiva: false,
+      nuova: { turn_id: 't2', start_date: '2026-11-27', settimane: 8, giorni: 2, is_active: true },
+      esercizi: ['1:e1:', '1:e2:', '1:e3:SS-A', '1:e4:SS-A', '2:e7:', '2:e5:CIR-A', '2:e6:CIR-A'],
+      pesi: 0,
+    })
+    // Nella seduta della nuova, accanto alla casella c'è il peso della scheda prima.
+    await page.getByRole('button', { name: 'APRI IL TURNO' }).click()
+    await expect(page.getByText('SCHEDA PREC.').first()).toBeVisible()
     expect(errori).toEqual([])
   })
 
@@ -260,9 +302,12 @@ for (const [nome, larghezza, altezza] of [['iPad 9,7"', 1024, 768], ['iPad 9ª g
     await page.setViewportSize({ width: larghezza, height: altezza })
     const errori = await apri(page)
     await page.getByText('13:30').first().click()
-    await expect(page.getByRole('button', { name: /^Squat$/, pressed: true })).toBeVisible()
-    await page.getByRole('button', { name: /Panca piana/ }).click()
-    await expect(page.getByRole('button', { name: /Panca piana/, pressed: true })).toBeVisible()
+    await expect(page.getByRole('tab', { name: /^Squat$/, selected: true })).toBeVisible()
+    await page.getByRole('tab', { name: /Panca piana/ }).click()
+    await expect(page.getByRole('tab', { name: /Panca piana/, selected: true })).toBeVisible()
+    // In colonna: la panca sta sotto lo squat, non accanto.
+    const [squat, panca] = await Promise.all([/^Squat$/, /Panca piana/].map(n => page.getByRole('tab', { name: n }).boundingBox()))
+    expect(panca.y).toBeGreaterThan(squat.y + squat.height - 1)
     expect(await scorreDiLato(page)).toBe(false)
     expect(errori).toEqual([])
   })
@@ -301,5 +346,8 @@ test('iPad in piedi: una colonna sola', async ({ page }) => {
   await apri(page)
   await page.getByText('13:30').first().click()
   await expect(page.getByText('SCHEDA FINITA')).toBeVisible()
-  await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Squat' })).toHaveCount(0)
+  // Le linguette degli esercizi in fila, in alto, come sul telefono.
+  const [squat, panca] = await Promise.all([/^Squat$/, /Panca piana/].map(n => page.getByRole('tab', { name: n }).boundingBox()))
+  expect(Math.abs(panca.y - squat.y)).toBeLessThan(2)
+  expect(panca.x).toBeGreaterThan(squat.x)
 })

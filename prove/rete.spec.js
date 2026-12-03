@@ -97,17 +97,17 @@ test('senza rete il turno si riapre dalla copia sul telefono, e il peso parte do
   // Con la rete: Home e turno, che lasciano la loro copia sul telefono.
   await expect(page.getByText('COACH')).toBeVisible()
   await page.getByText('13:30').first().click()
-  await expect(page.getByRole('button', { name: /^Squat$/ })).toBeVisible()
-  await page.getByRole('button', { name: /^Squat$/ }).click()
+  await expect(page.getByRole('tab', { name: /^Squat$/ })).toBeVisible()
+  await page.getByRole('tab', { name: /^Squat$/ }).click()
   await expect(page.getByRole('button', { name: /Rifai il peso della volta prima: 4x8, 52.5/ })).toBeVisible()
   await page.getByRole('button').first().click() // indietro, in Home
-  await expect(page.getByText('I TUOI TURNI')).toBeVisible()
+  await expect(page.getByText('ORA IN CORSO')).toBeVisible()
 
   // Cade il wifi: il turno si apre lo stesso, con i pesi di prima.
   await context.setOffline(true)
   await page.getByText('13:30').first().click()
   await expect(page.getByText(/SENZA RETE.*dati salvati oggi/)).toBeVisible()
-  await page.getByRole('button', { name: /^Squat$/ }).click()
+  await page.getByRole('tab', { name: /^Squat$/ }).click()
   const prec = page.getByRole('button', { name: /Rifai il peso della volta prima: 4x8, 52.5/ })
   await expect(prec).toBeVisible()
 

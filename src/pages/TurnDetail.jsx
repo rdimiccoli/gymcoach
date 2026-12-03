@@ -27,6 +27,12 @@ import TopBar from '../components/TopBar'
 import BottomNav from '../components/BottomNav'
 import { nomeCompleto, bello } from '../lib/nomi'
 import NotaPersona from '../components/NotaPersona'
+import MenuPuntini from '../components/MenuPuntini'
+import Anello from '../components/Anello'
+import MiniLinea from '../components/MiniLinea'
+import NuovaDaFinita from '../components/NuovaDaFinita'
+import { Icona } from '../components/Icone'
+import { contaPesi, contaPersoneFatte, andamentoPersona } from '../lib/conteggio'
 
 
 
@@ -111,7 +117,8 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
   // giorniPersone[clientId] = [1, 3]: i giorni che fa (vedi giorniPersona.js).
   // Chi non c'è fa tutti i giorni.
   const [giorniPersone, setGiorniPersone] = useState({})
-  const [expanded, setExpanded] = useState({})
+  // Il foglio «NUOVA SCHEDA DA QUESTA», dalla striscia della scheda finita.
+  const [nuovaDaQui, setNuovaDaQui] = useState(false)
   // Tablet sdraiato: due colonne (vedi renderGruppo). Non dentro il pannello
   // di un'altra schermata, né per gli ospiti: lì la colonna è già stretta.
   const schermoLargo = useSchermoLargo()
@@ -494,17 +501,24 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
 
   const groups = raggruppaEsercizi(exercises)
   const chiaveGruppo = group => (group.type === 'superset' ? group.label : group.exercises[0].id)
-  // Il gruppo aperto a destra sul tablet: quello scelto, o il primo.
+  const nomeGruppo = group => group.exercises.map(e => e?.exercises?.name).join(' + ')
+  // Il gruppo che si sta guardando: quello scelto, o il primo.
   const sceltoKey = groups.some(g => chiaveGruppo(g) === scelto) ? scelto : (groups[0] ? chiaveGruppo(groups[0]) : null)
+  const gruppoScelto = groups.find(g => chiaveGruppo(g) === sceltoKey) || null
   // Prima chi fa questo giorno, poi — in grigio, sotto «Oggi non previsti» —
   // chi di solito fa altri giorni. Non sparisce: se viene lo stesso, c'è.
   const { previsti, altri } = dividiPerGiorno(clients, day, c => giorniPersone[c.id])
   const inOrdine = [...previsti, ...altri]
+  // L'anello in cima: i pesi di oggi già segnati, su quelli che servono.
+  const conteggio = contaPesi({ esercizi: exercises, persone: clients, giorniPersone, pesi: loads, settimana, giorno: day })
 
   // Incorporata su una persona sola, il pannello parla già di lei: ripeterne
   // il nome sotto ognuno dei sei esercizi è la stessa riga scritta sei volte.
   // Si dice una volta in cima, e lì resta anche scorrendo.
   const unaPersona = incorporato && soloAtleti?.length === 1 && clients.length === 1 ? clients[0] : null
+  // Le frecce per spostare le persone stanno nel ⋯ di ognuna.
+  const spostabili = ordineAttivo && !soloAtleti?.length && previsti.length > 1
+  const testoSettimana = finita ? `settimana ${settimana}, extra` : `settimana ${settimana} di ${totale}`
 
   // Un turno senza scheda può comunque ospitare un Silver: la persona porta
   // la sua, non usa quella del turno.
@@ -512,8 +526,8 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
     <div style={incorporato ? pannello : page}>
       {!incorporato && <TopBar title={turn.name} subtitle="Nessuna scheda attiva" onBack={goBack} />}
       <div style={scroll}>
-        <div style={{ color: 'var(--testo-debole)', fontSize: '14px', textAlign: 'center', padding: '32px 16px', border: '1px dashed var(--sup-alta)', borderRadius: '6px' }}>
-          Nessuna scheda attiva.<br /><span style={{ fontSize: '13px' }}>Vai in Schede per crearne una.</span>
+        <div style={{ color: 'var(--testo-debole)', fontSize: '15px', textAlign: 'center', padding: '32px 16px', border: '1px dashed var(--bordo)', borderRadius: 'var(--r-card)' }}>
+          Nessuna scheda attiva.<br /><span style={{ fontSize: '14px' }}>Vai in Schede per crearne una.</span>
         </div>
         {!incorporato && <OspitiDelGiorno turn={turn} navigate={navigate} />}
       </div>
@@ -521,323 +535,281 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
     </div>
   )
 
-  // Un gruppo di esercizi (singolo, superserie o circuito) con le sue persone.
-  // `parte`: 'tutto' sul telefono; sul tablet 'testa' a sinistra e 'corpo' a destra.
-  const renderGruppo = (group, gi, parte = 'tutto') => {
-          const groupKey = group.type === 'superset' ? group.label : group.exercises[0].id
-          // Aperta una persona sola, i gruppi partono già aperti: sono i SUOI
-          // esercizi, e richiuderli uno per uno per poterli aprire sarebbe un
-          // tocco a vuoto. Con tutto il turno restano chiusi, altrimenti
-          // servirebbe mezzo metro di scorrimento per arrivare in fondo.
-          // Sul tablet a due colonne: a sinistra solo i titoli («testa»), a
-          // destra il gruppo scelto già aperto («corpo»). Sul telefono «tutto»:
-          // titolo e, se aperto, il contenuto sotto.
-          const isExpanded = parte === 'corpo' || (parte === 'tutto' && (expanded[groupKey] ?? (soloAtleti?.length === 1)))
-          const selezionato = parte === 'testa' && groupKey === sceltoKey
-          return (
-            <div key={gi} style={{ marginBottom: '8px' }}>
-              {/* Il contenitore resta un <div>: dentro c'è il pulsante TIMER, e
-                  un button dentro un altro button è HTML non valido. A essere
-                  cliccabile è il blocco del titolo, che è un button vero e
-                  quindi raggiungibile da tastiera. Il TIMER gli sta accanto. */}
-              <div
-                style={{
-                  background: group.type === 'circuit' ? 'rgba(59,130,246,0.06)' : group.type === 'superset' ? 'var(--acc-fondo)' : 'var(--sup)',
-                  border: `1px solid ${group.type === 'circuit' ? 'rgba(59,130,246,0.25)' : group.type === 'superset' ? 'var(--acc-bordo-tenue)' : 'var(--sup-alta)'}`,
-                  borderLeft: group.type === 'circuit' ? '2px solid var(--circuito)' : group.type === 'superset' ? '2px solid var(--accento)' : undefined,
-                  borderRadius: isExpanded ? '6px 6px 0 0' : '6px',
-                  boxShadow: selezionato ? '0 0 0 2px var(--accento)' : undefined,
-                  padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
-                }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (parte === 'testa') setScelto(groupKey)
-                    else if (parte === 'tutto') setExpanded(prev => ({ ...prev, [groupKey]: !prev[groupKey] }))
-                  }}
-                  aria-pressed={parte === 'testa' ? selezionato : undefined}
-                  // Il margine negativo allarga la zona da toccare a tutta
-                  // l'altezza della riga (era alta 19 pixel, solo il testo).
-                  style={{ ...comePulsante, flex: 1, minWidth: 0, textAlign: 'left', cursor: 'pointer', margin: '-12px 0', padding: '12px 0' }}>
-                  {group.type === 'superset' && (
-                    <div style={{ color: 'var(--accento)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '3px' }}>⚡ SUPERSERIE</div>
-                  )}
-                  {group.type === 'circuit' && (
-                    <div style={{ color: 'var(--circuito)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '3px' }}>🔄 CIRCUITO {group.label.replace('CIR-','')}</div>
-                  )}
-                  <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', fontWeight: '700', color: '#fff', letterSpacing: '0.5px' }}>
-                    {group.exercises.map(e => e?.exercises?.name).join(' + ')}
-                  </div>
-                </button>
+  /**
+   * Le linguette degli esercizi del giorno: una per esercizio (o superserie,
+   * o circuito), con quante persone l'hanno già finito.
+   *
+   * Prima gli esercizi erano righe da aprire e chiudere una per una, e con
+   * tre aperte la pagina diventava lunghissima. Ora se ne guarda uno alla
+   * volta: si tocca la linguetta e sotto ci sono le persone, con i pesi
+   * grandi. Sul telefono stanno in fila in alto e scorrono di lato; sul
+   * tablet sdraiato in colonna a sinistra.
+   */
+  const renderLinguette = verticale => (
+    <div role="tablist" aria-label="Esercizi del giorno" aria-orientation={verticale ? 'vertical' : 'horizontal'}
+      style={verticale ? { display: 'flex', flexDirection: 'column', gap: '8px' } : filaLinguette}>
+      {groups.map(group => {
+        const chiave = chiaveGruppo(group)
+        const scelta = chiave === sceltoKey
+        const { fatti, totale: quanti } = contaPersoneFatte({ gruppo: group, persone: previsti, pesi: loads, settimana })
+        const finito = quanti > 0 && fatti === quanti
+        const circuito = group.type === 'circuit'
+        return (
+          <button key={chiave} type="button" role="tab" aria-selected={scelta} aria-label={nomeGruppo(group)}
+            onClick={() => { setScelto(chiave); if (!verticale && elencoRef.current) elencoRef.current.scrollTop = 0 }}
+            style={{
+              ...linguetta, ...(verticale ? linguettaVerticale : null),
+              ...(scelta ? {
+                background: circuito ? 'rgba(59,130,246,0.16)' : 'var(--acc-riempimento)',
+                border: `1px solid ${circuito ? 'var(--circuito)' : 'var(--accento)'}`, color: '#fff',
+              } : null),
+            }}>
+            {group.type === 'superset' && <Icona nome="superserie" size={16} style={{ color: 'var(--accento)' }} />}
+            {circuito && <Icona nome="circuito" size={16} style={{ color: 'var(--circuito)' }} />}
+            <span style={{ ...nomeLinguetta, ...(verticale ? { whiteSpace: 'normal' } : null) }}>{nomeGruppo(group)}</span>
+            <span aria-hidden="true" style={{ flexShrink: 0, display: 'flex', color: finito ? 'var(--ok)' : scelta ? 'var(--testo-forte)' : 'var(--testo-fioco)' }}>
+              {finito ? <Icona nome="spunta" size={17} spessore={2.6} /> : `${fatti}/${quanti}`}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
 
-                {/* Durata, riposo e giri sono già nel database: finora venivano
-                    solo stampati e cronometrati a mano. Il pulsante compare solo
-                    se la durata è interpretabile. */}
-                {group.type === 'circuit' && secondiDaTesto(group.exercises[0]?.reps_a) && (
-                  <button type="button" onClick={() => setTimer(group)} style={{
-                    flexShrink: 0,
-                    background: 'rgba(59,130,246,0.18)', border: '1px solid rgba(59,130,246,0.45)',
-                    borderRadius: '3px', padding: '6px 10px', color: 'var(--circuito)',
-                    fontFamily: 'Barlow Condensed, sans-serif', fontSize: '12px', fontWeight: '700', letterSpacing: '1px',
-                    touchAction: 'manipulation', cursor: 'pointer',
-                  }}>▶ TIMER</button>
-                )}
+  // In cima al gruppo: il nome grande e le ripetizioni di questa settimana,
+  // scritte una volta sola invece che sotto ogni nome. Con una persona sola
+  // a destra c'è il suo ⋯ (le note e i mezzi chili).
+  const renderTestaGruppo = (group, persona = null) => (
+    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '10px', margin: '4px 0 10px' }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {group.type === 'superset' && (
+          <div style={{ ...tipoGruppo, color: 'var(--accento)' }}><Icona nome="superserie" size={15} /> SUPERSERIE</div>
+        )}
+        {group.type === 'circuit' && (
+          <div style={{ ...tipoGruppo, color: 'var(--circuito)' }}><Icona nome="circuito" size={15} /> CIRCUITO {group.label.replace('CIR-', '')} · {group.exercises[0]?.reps_c} GIRI</div>
+        )}
+        <h2 style={titoloGruppo}>{nomeGruppo(group).toUpperCase()}</h2>
+      </div>
+      {/* Durata, riposo e giri sono già nel database: il pulsante compare
+          solo se la durata è interpretabile. */}
+      {group.type === 'circuit' && secondiDaTesto(group.exercises[0]?.reps_a) && (
+        <button type="button" onClick={() => setTimer(group)} style={pulsanteTimer}>
+          <Icona nome="gioca" size={16} /> TIMER
+        </button>
+      )}
+      {group.type !== 'circuit' && group.exercises.length === 1 && (
+        <div style={{ ...titoloGruppo, color: 'var(--accento)', flexShrink: 0 }}>{scriviReps(repsPerSettimana(group.exercises[0], settimana, totale, passo))}</div>
+      )}
+      {persona && (
+        <MenuPuntini orizzontale etichetta={`Dettagli e nota di ${nomeCompleto(persona)}`} voci={[
+          { icona: 'nota', testo: 'Dettagli e nota', azione: () => setEditModal({ client: persona, group }) },
+        ]} />
+      )}
+    </div>
+  )
 
-                {parte !== 'corpo' && <div style={{ color: selezionato ? 'var(--accento)' : 'var(--testo-fioco)', fontSize: '16px' }}>{isExpanded ? '∨' : '›'}</div>}
-              </div>
+  /**
+   * Una persona su un esercizio: la linea delle settimane, il «PREC.» da
+   * toccare per rifare lo stesso peso, e il peso di oggi grande in mezzo ai
+   * tasti − e +.
+   *
+   * I tasti sono alti 60 pixel e larghi 76: prima erano 44×44 e stavano in
+   * fila con tutto il resto, piccoli. Il numero si tocca e apre i dettagli
+   * (mezzi chili e nota).
+   */
+  const renderPeso = (client, group, ex) => {
+    const { currentKg, prevKg, prevReps, daPrima } = getLoadInfo(client, ex)
+    const chiave = `${client.id}_${ex.id}_${settimana}`
+    // Un carico di 0 kg (corpo libero, macchina assistita) è un dato vero.
+    const diff = (currentKg !== undefined && prevKg !== undefined) ? parseFloat((currentKg - prevKg).toFixed(2)) : null
+    const massimo = record[`${client.id}_${ex.exercise_id}`]
+    const eRecord = currentKg !== undefined && massimo !== undefined && currentKg >= massimo && currentKg > 0
+    const passoEx = passi[ex.exercise_id] || 1
+    const uguale = currentKg !== undefined && prevKg !== undefined && parseFloat(currentKg) === parseFloat(prevKg)
+    return (
+      <div key={ex.id} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', borderRadius: '12px' }}>
+        {salvati[chiave] > 0 && <span key={salvati[chiave]} className="lampo-salvato" aria-hidden="true" />}
+        {group.exercises.length > 1 && (
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', minWidth: 0 }}>
+            <span style={nomeEsercizio}>{ex?.exercises?.name?.toUpperCase() ?? ''}</span>
+            {group.type !== 'circuit' && (
+              <span style={{ color: 'var(--testo-chiaro)', fontSize: '16px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', flexShrink: 0 }}>
+                × {repsPerSettimana(ex, settimana, totale, passo)}
+              </span>
+            )}
+          </div>
+        )}
 
-              {isExpanded && (
-                <div style={{ background: 'rgba(0,0,0,0.3)', border: `1px solid ${group.type === 'superset' ? 'var(--acc-riempimento)' : 'var(--sup-alta)'}`, borderTop: 'none', borderRadius: '0 0 6px 6px' }}>
-                  {inOrdine.map((client, indiceCliente) => {
-                    const nonPrevisto = indiceCliente >= previsti.length
-                    return (
-                      <Fragment key={client.id}>
-                      {indiceCliente === previsti.length && (
-                        <div style={separatoreNonPrevisti}>OGGI NON PREVISTI · {altri.length}</div>
-                      )}
-                      <div data-scivola={`${groupKey}:${client.id}`} style={{ position: 'relative', borderTop: '1px solid var(--sup)', padding: '10px 14px', opacity: nonPrevisto ? 0.45 : 1 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            {/* Con una persona sola il nome sta già in cima al
-                                pannello: qui sarebbe la sesta ripetizione. */}
-                            {!unaPersona && (<>
-                            {/* Il nome si tocca e porta alla scheda della persona.
-                                Prima si leggeva «Vincenzo Esposito». L'elenco è
-                                ordinato per cognome — come ovunque nell'app — ma
-                                scritto così l'occhio leggeva V, A, P, R, F e
-                                sembrava messo a caso. Scritto «Esposito Vincenzo»
-                                l'ordine si vede, ed è lo stesso modo in cui i nomi
-                                compaiono in TURNI, ATLETI e in tutte le altre
-                                schermate. */}
-                            <button type="button" onClick={() => navigate('athlete-profile', { client })}
-                              style={{ ...comePulsante, fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', fontWeight: '700', color: '#fff', letterSpacing: '0.5px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '36px' }}>
-                              {nomeCompleto(client)}
-                              <span style={{ color: 'var(--testo-fioco)', fontSize: '13px' }}>›</span>
-                            </button>
-                            <NotaPersona nota={client.nota} />
-                            {etichettaGiorni(giorniPersone[client.id]) && (
-                              <span title="I giorni che fa di questa scheda" style={distintivoGiorni}>{etichettaGiorni(giorniPersone[client.id])}</span>
-                            )}
-                            </>)}
-                            {/* Reps bigger + side by side */}
-                            {group.type === 'circuit'
-                              ? <div style={{ color: 'var(--circuito)', fontSize: '14px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', marginTop: '3px' }}>🔄 Circuito · {group.exercises[0]?.reps_c} giri</div>
-                              // La settimana non si ripete più sotto ogni nome:
-                              // è la stessa per tutte, e sta scritta una volta
-                              // sola in cima alla schermata.
-                              : group.exercises.length === 1 && (
-                                <div style={{ marginTop: '4px' }}>
-                                  <span style={{ color: '#fff', fontSize: '16px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>{repsPerSettimana(group.exercises[0], settimana, totale, passo)}</span>
-                                </div>
-                              )
-                            }
-                          </div>
-                          {/* Le frecce stanno accanto al nome, dove il coach
-                              guarda quando si accorge che due persone che
-                              lavorano in coppia sono lontane. Lontane dai
-                              tasti dei chili, che stanno sotto: spostando un
-                              nome non si rischia di toccare un carico. */}
-                          {ordineAttivo && !soloAtleti?.length && !nonPrevisto && previsti.length > 1 && (
-                            <div style={{ display: 'flex', gap: '4px', flexShrink: 0, marginRight: '6px' }}>
-                              <button onClick={() => spostaPersona(client, -1, previsti)}
-                                disabled={indiceCliente === 0}
-                                aria-label={`Sposta ${client.surname} più su`}
-                                style={{ ...frecciaOrdine, opacity: indiceCliente === 0 ? 0.25 : 1 }}>↑</button>
-                              <button onClick={() => spostaPersona(client, +1, previsti)}
-                                disabled={indiceCliente === previsti.length - 1}
-                                aria-label={`Sposta ${client.surname} più giù`}
-                                style={{ ...frecciaOrdine, opacity: indiceCliente === previsti.length - 1 ? 0.25 : 1 }}>↓</button>
-                            </div>
-                          )}
-                          <button onClick={() => setEditModal({ client, group })} style={{
-                            background: 'var(--acc-riempimento)', border: '1px solid var(--acc-bordo)',
-                            borderRadius: '4px', padding: '0 14px', minHeight: '40px', flexShrink: 0,
-                            color: 'var(--accento)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '13px', fontWeight: '700', letterSpacing: '1px'
-                          }}>DETTAGLI</button>
-                        </div>
+        {/* Senza un peso di prima non c'è niente da rifare né da disegnare:
+            la riga non c'è, e sotto il trattino si legge «da segnare». */}
+        {prevKg !== undefined && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <MiniLinea punti={andamentoPersona(loads, client.id, ex.id, settimana)} settimana={settimana} />
+          {(
+            // Il peso della volta prima, con le ripetizioni di quella volta
+            // («PREC. 4x6 · 20 kg»): si tocca e diventa quello di oggi.
+            // Arancione se viene dalla scheda prima.
+            <button type="button" onClick={() => usaPrecedente(client, ex, prevKg)}
+              title={daPrima ? `Ultimo carico nella scheda «${daPrima.scheda}», settimana ${daPrima.settimana}` : undefined}
+              aria-label={`Rifai il peso della volta prima: ${prevReps ? `${prevReps}, ` : ''}${prevKg} chili`}
+              style={{
+                ...pulsantePrec,
+                background: daPrima ? 'var(--acc-fondo-forte)' : 'var(--sup-alta)',
+                border: `1px solid ${daPrima ? 'var(--acc-bordo-forte)' : 'var(--bordo-forte)'}`,
+              }}>
+              <span style={{ fontSize: '13px', fontWeight: '800', letterSpacing: '0.5px', whiteSpace: 'nowrap', color: daPrima ? 'var(--accento)' : 'var(--testo-chiaro)' }}>
+                {daPrima ? 'SCHEDA PREC.' : 'PREC.'}
+              </span>
+              {prevReps && (<>
+                <span style={{ fontSize: '17px', fontWeight: '800', color: '#fff' }}>{prevReps}</span>
+                <span aria-hidden="true" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--testo-medio)' }}>·</span>
+              </>)}
+              <span style={{ fontSize: '19px', fontWeight: '800', color: '#fff' }}>{prevKg}</span>
+              <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--testo-chiaro)' }}>kg</span>
+              <span aria-hidden="true" style={{ display: 'flex', marginLeft: '2px', color: uguale ? 'var(--ok)' : 'var(--accento)' }}>
+                {uguale ? <Icona nome="spunta" size={17} spessore={2.6} /> : <span style={{ fontSize: '17px', fontWeight: '800' }}>↵</span>}
+              </span>
+            </button>
+          )}
+        </div>
+        )}
 
-                        {/* Carichi in linea. Prima ogni singolo peso costava sei
-                            tocchi e due cambi di schermata: espandi → trova
-                            l'atleta → CARICHI → modifica → salva → chiudi. Con
-                            decine di atlete, girando la sala col telefono in
-                            mano, era il collo di bottiglia della sessione.
-                            Il numero resta toccabile per aprire i dettagli
-                            (mezzi chili e nota). */}
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                          {group.exercises.map(ex => {
-                            const { currentKg, prevKg, prevReps, daPrima } = getLoadInfo(client, ex)
-                            // Un carico di 0 kg (corpo libero, macchina assistita) è
-                            // un dato vero: prima veniva scartato come se mancasse.
-                            const diff = (currentKg !== undefined && prevKg !== undefined) ? parseFloat((currentKg - prevKg).toFixed(2)) : null
-                            return (
-                              <div key={ex.id} style={{ position: 'relative', background: 'var(--sup)', borderRadius: '5px', padding: '5px 6px 5px 9px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-                                {salvati[`${client.id}_${ex.id}_${settimana}`] > 0 && (
-                                  <span key={salvati[`${client.id}_${ex.id}_${settimana}`]} className="lampo-salvato" aria-hidden="true" />
-                                )}
-                                <div style={{ flex: '1 1 130px', minWidth: 0 }}>
-                                  {group.exercises.length > 1 && (
-                                    <div style={{ color: 'var(--testo-medio)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                      {ex?.exercises?.name?.toUpperCase() ?? ''}
-                                    </div>
-                                  )}
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
-                                    {/* Le ripetizioni di questa settimana. Con un
-                                        esercizio solo sono già scritte sotto il
-                                        nome, grandi: qui sarebbero un doppione, e
-                                        accanto a «PREC.» si confondevano con quelle
-                                        della volta prima. Nelle superserie invece
-                                        ognuno ha le sue, e restano. */}
-                                    {group.exercises.length > 1 && (
-                                      <span style={{ color: 'var(--testo-chiaro)', fontSize: '14px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '600' }}>
-                                        × {repsPerSettimana(ex, settimana, totale, passo)}
-                                      </span>
-                                    )}
-                                    {currentKg !== undefined && record[`${client.id}_${ex.exercise_id}`] !== undefined
-                                      && currentKg >= record[`${client.id}_${ex.exercise_id}`] && currentKg > 0 && (
-                                      <span title="Massimo di sempre su questo esercizio"
-                                        key={recordAppena[`${client.id}_${ex.exercise_id}`] || 0}
-                                        className={recordAppena[`${client.id}_${ex.exercise_id}`] ? 'record-entra' : undefined}
-                                        style={{ color: 'var(--attenzione)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700' }}>
-                                        🏆 RECORD
-                                      </span>
-                                    )}
-                                    {prevKg !== undefined && (
-                                      // Il carico della volta prima è il numero da cui il
-                                      // coach riparte: prima era scritto a 12 pixel in un
-                                      // grigio quasi trasparente, e chi ci vede meno non lo
-                                      // leggeva. Ora sta in un riquadro, con il numero
-                                      // grande e bianco. Arancione se viene dalla scheda prima.
-                                      // Dal 24/11/2026 con le ripetizioni di quella volta
-                                      // («PREC. 4x6 · 20 kg»): 20 kg per 4x6 non è 20 kg
-                                      // per 4x4, e il coach decide il carico guardando
-                                      // tutte e due.
-                                      // Dal 27/11/2026 si tocca: il peso della volta prima
-                                      // diventa quello di oggi (vedi usaPrecedente).
-                                      <button type="button" onClick={() => usaPrecedente(client, ex, prevKg)}
-                                        title={daPrima ? `Ultimo carico nella scheda «${daPrima.scheda}», settimana ${daPrima.settimana}` : undefined}
-                                        aria-label={`Rifai il peso della volta prima: ${prevReps ? `${prevReps}, ` : ''}${prevKg} chili`}
-                                        style={{
-                                          ...comePulsante, cursor: 'pointer', minHeight: '34px',
-                                          // Stretto (testo grande, «SCHEDA PREC.»): i numeri vanno a capo
-                                          // sotto l'etichetta, invece di spezzare l'etichetta in due.
-                                          display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '4px', rowGap: 0, textAlign: 'left',
-                                          background: daPrima ? 'var(--acc-fondo-forte)' : 'var(--sup-alta)',
-                                          border: `1px solid ${daPrima ? 'var(--acc-bordo-forte)' : 'var(--bordo-forte)'}`,
-                                          borderRadius: '5px', padding: '4px 8px 4px', fontFamily: 'Barlow Condensed, sans-serif',
-                                        }}>
-                                        <span style={{ fontSize: '12px', fontWeight: '700', letterSpacing: '0.5px', whiteSpace: 'nowrap', color: daPrima ? 'var(--accento)' : 'var(--testo-chiaro)' }}>
-                                          {daPrima ? 'SCHEDA PREC.' : 'PREC.'}
-                                        </span>
-                                        {prevReps && (<>
-                                          <span style={{ fontSize: '16px', fontWeight: '800', color: '#fff' }}>{prevReps}</span>
-                                          <span aria-hidden="true" style={{ fontSize: '14px', fontWeight: '700', color: 'var(--testo-medio)' }}>·</span>
-                                        </>)}
-                                        <span style={{ fontSize: '18px', fontWeight: '800', color: '#fff' }}>{prevKg}</span>
-                                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--testo-chiaro)' }}>kg</span>
-                                        <span aria-hidden="true" style={{ fontSize: '15px', fontWeight: '800', color: currentKg !== undefined && parseFloat(currentKg) === parseFloat(prevKg) ? 'var(--ok)' : 'var(--accento)', marginLeft: '2px' }}>
-                                          {currentKg !== undefined && parseFloat(currentKg) === parseFloat(prevKg) ? '✓' : '↵'}
-                                        </span>
-                                      </button>
-                                    )}
-                                    {diff !== null && diff !== 0 && (
-                                      <span style={{ fontSize: '15px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800', color: diff > 0 ? 'var(--ok)' : 'var(--errore)' }}>
-                                        {diff > 0 ? `↑+${diff}` : `↓${diff}`}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button type="button" onClick={() => modificaCarico(client, ex, -passoEx)}
+            aria-label={`Meno ${scriviPasso(passoEx)} chili`} style={tastoGrande}>
+            −{scriviPasso(passoEx)}
+          </button>
+          <button type="button" onClick={() => setEditModal({ client, group })}
+            aria-label={`Peso di oggi: ${currentKg !== undefined ? `${currentKg} chili` : 'da segnare'}. Tocca per mezzi chili e note`}
+            style={numeroPeso}>
+            <span style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '4px' }}>
+              <span key={saltelli[chiave] || 0} className={saltelli[chiave] ? 'salto' : undefined}
+                style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '46px', fontWeight: '900', lineHeight: 1, color: currentKg !== undefined ? '#fff' : 'var(--testo-fioco)' }}>
+                {currentKg !== undefined ? currentKg : '—'}
+              </span>
+              {currentKg !== undefined && <span style={{ fontSize: '15px', color: 'var(--testo-chiaro)' }}>kg</span>}
+            </span>
+            <span style={{ display: 'block', minHeight: '18px', marginTop: '2px', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '15px', fontWeight: '800' }}>
+              {eRecord ? (
+                <span title="Massimo di sempre su questo esercizio"
+                  key={recordAppena[`${client.id}_${ex.exercise_id}`] || 0}
+                  className={recordAppena[`${client.id}_${ex.exercise_id}`] ? 'record-entra' : undefined}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--attenzione)' }}>
+                  <Icona nome="record" size={15} /> RECORD
+                </span>
+              ) : diff !== null && diff !== 0 ? (
+                <span style={{ color: diff > 0 ? 'var(--ok)' : 'var(--errore)' }}>{diff > 0 ? `↑ +${diff}` : `↓ ${diff}`}</span>
+              ) : currentKg === undefined ? (
+                <span style={{ color: 'var(--testo-debole)', fontWeight: '600', fontFamily: 'Barlow, sans-serif', fontSize: '14px' }}>da segnare</span>
+              ) : null}
+            </span>
+          </button>
+          <button type="button" onClick={() => modificaCarico(client, ex, passoEx)}
+            aria-label={`Più ${scriviPasso(passoEx)} chili`} style={{ ...tastoGrande, ...tastoPiu }}>
+            +{scriviPasso(passoEx)}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
-                                {/* I tre tasti stanno insieme: se il testo è grande e lo spazio non basta,
-                                    scendono tutti e tre sotto il riquadro PREC., non uno alla volta. */}
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: 'auto' }}>
-                                <button onClick={() => modificaCarico(client, ex, -(passi[ex.exercise_id] || 1))}
-                                    aria-label={`Meno ${scriviPasso(passi[ex.exercise_id] || 1)} chili`}
-                                    style={{ ...tastoCarico, ...((passi[ex.exercise_id] || 1) !== 1 && tastoConNumero) }}>
-                                    {(passi[ex.exercise_id] || 1) !== 1 ? `−${scriviPasso(passi[ex.exercise_id])}` : '−'}
-                                  </button>
-                                  <button type="button" onClick={() => setEditModal({ client, group })}
-                                    style={{ ...comePulsante, minWidth: '52px', textAlign: 'center', cursor: 'pointer', padding: '2px 0' }}>
-                                    <span key={saltelli[`${client.id}_${ex.id}_${settimana}`] || 0}
-                                      className={saltelli[`${client.id}_${ex.id}_${settimana}`] ? 'salto' : undefined}
-                                      style={{ color: currentKg !== undefined ? '#fff' : 'var(--testo-fioco)', fontSize: '18px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800' }}>
-                                      {currentKg !== undefined ? currentKg : '—'}
-                                    </span>
-                                    <span style={{ color: 'var(--testo-debole)', fontSize: '12px', marginLeft: '2px', fontFamily: 'Barlow Condensed, sans-serif' }}>kg</span>
-                                  </button>
-                                  <button onClick={() => modificaCarico(client, ex, passi[ex.exercise_id] || 1)}
-                                    aria-label={`Più ${scriviPasso(passi[ex.exercise_id] || 1)} chili`}
-                                    style={{ ...tastoCarico, ...((passi[ex.exercise_id] || 1) !== 1 && tastoConNumero), background: 'var(--acc-riempimento)', borderColor: 'var(--acc-bordo-forte)', color: 'var(--accento)' }}>
-                                    {(passi[ex.exercise_id] || 1) !== 1 ? `+${scriviPasso(passi[ex.exercise_id])}` : '+'}
-                                  </button>
-                                </div>
-                              </div>
-                            )
-                          })}
-                        </div>
+  // La card di una persona su un gruppo: nome, il ⋯ con dettagli e frecce,
+  // un blocco di pesi per esercizio (due in una superserie), le note.
+  const renderPersona = (client, group, { nonPrevisto = false, indice = 0 } = {}) => (
+    <article key={client.id} data-scivola={`${chiaveGruppo(group)}:${client.id}`}
+      style={{ ...cardPersona, opacity: nonPrevisto ? 0.45 : 1 }}>
+      {!unaPersona && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {/* Il nome si tocca e porta alla scheda della persona. Cognome
+                prima, come ovunque nell'app: l'ordine si vede. */}
+            <button type="button" onClick={() => navigate('athlete-profile', { client })} style={nomePersona}>
+              {nomeCompleto(client)}
+            </button>
+            <NotaPersona nota={client.nota} />
+            {etichettaGiorni(giorniPersone[client.id]) && (
+              <span title="I giorni che fa di questa scheda" style={distintivoGiorni}>{etichettaGiorni(giorniPersone[client.id])}</span>
+            )}
+          </div>
+          {/* Dettagli e frecce stanno qui dentro: sulla riga restano solo i
+              pesi, e spostando un nome non si rischia di toccare un carico. */}
+          <MenuPuntini orizzontale etichetta={`Altro per ${nomeCompleto(client)}`} voci={[
+            { icona: 'nota', testo: 'Dettagli e nota', azione: () => setEditModal({ client, group }) },
+            spostabili && !nonPrevisto && indice > 0 && { icona: 'su', testo: 'Sposta più su', azione: () => spostaPersona(client, -1, previsti) },
+            spostabili && !nonPrevisto && indice < previsti.length - 1 && { icona: 'giu', testo: 'Sposta più giù', azione: () => spostaPersona(client, +1, previsti) },
+          ]} />
+        </div>
+      )}
 
-                        {/* Note, visibili senza dover aprire la modale: se una
-                            coach ha annotato "sente la spalla" serve che si veda
-                            mentre guarda la scheda, non solo se va a cercarla. */}
-                        {group.exercises
-                          .filter(ex => notes[`${client.id}_${ex.id}`])
-                          .map(ex => (
-                            <div key={`nota-${ex.id}`} style={{
-                              display: 'flex', gap: '6px', marginTop: '6px',
-                              background: 'rgba(234,179,8,0.07)',
-                              border: '1px solid rgba(234,179,8,0.2)',
-                              borderRadius: '4px', padding: '6px 9px',
-                            }}>
-                              <span style={{ fontSize: '13px', flexShrink: 0 }}>📝</span>
-                              <div style={{ minWidth: 0 }}>
-                                {group.exercises.length > 1 && (
-                                  <span style={{ color: 'rgba(234,179,8,0.75)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px', marginRight: '5px' }}>
-                                    {ex?.exercises?.name?.split(' ')[0]?.toUpperCase() ?? ''}
-                                  </span>
-                                )}
-                                <span style={{ color: 'var(--testo-chiaro)', fontSize: '13px', lineHeight: 1.35 }}>
-                                  {notes[`${client.id}_${ex.id}`]}
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                      </Fragment>
-                    )
-                  })}
-                </div>
+      {group.exercises.map(ex => renderPeso(client, group, ex))}
+
+      {/* Note, visibili senza dover aprire niente: se una coach ha annotato
+          «sente la spalla» serve che si veda mentre guarda la scheda. */}
+      {group.exercises
+        .filter(ex => notes[`${client.id}_${ex.id}`])
+        .map(ex => (
+          <div key={`nota-${ex.id}`} style={notaVisibile}>
+            <Icona nome="nota" size={17} style={{ color: 'var(--attenzione)', marginTop: '1px' }} />
+            <div style={{ minWidth: 0 }}>
+              {group.exercises.length > 1 && (
+                <span style={{ color: 'rgba(234,179,8,0.8)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px', marginRight: '5px' }}>
+                  {ex?.exercises?.name?.split(' ')[0]?.toUpperCase() ?? ''}
+                </span>
               )}
+              <span style={{ color: 'var(--testo-forte)', fontSize: '15px', lineHeight: 1.35 }}>{notes[`${client.id}_${ex.id}`]}</span>
             </div>
-          )
-        }
+          </div>
+        ))}
+    </article>
+  )
+
+  // Il gruppo scelto: il titolo, e sotto le persone.
+  const renderCorpo = group => (
+    <section aria-label={nomeGruppo(group)}>
+      {renderTestaGruppo(group)}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {inOrdine.map((client, indice) => (
+          <Fragment key={client.id}>
+            {indice === previsti.length && (
+              <div style={separatoreNonPrevisti}>OGGI NON PREVISTI · {altri.length}</div>
+            )}
+            {renderPersona(client, group, { nonPrevisto: indice >= previsti.length, indice })}
+          </Fragment>
+        ))}
+      </div>
+    </section>
+  )
 
   return (
     <div style={incorporato ? pannello : affiancato ? { ...page, maxWidth: 'var(--colonna-larga)' } : page}>
-      {!incorporato && <TopBar title={turn.name} subtitle={sottotitolo || cycle.name} onBack={goBack} />}
+      {!incorporato && (
+        <TopBar title={turn.name} subtitle={`${sottotitolo || cycle.name} · ${testoSettimana}`} onBack={goBack}
+          destra={!inCaricamento && conteggio.totale > 0 ? <Anello fatti={conteggio.fatti} totale={conteggio.totale} /> : null} />
+      )}
       {/* I giorni e la settimana stanno già in cima all'elenco di sinistra:
           ripeterli qui accanto sarebbe la stessa cosa scritta due volte. */}
       {unaPersona && (
         <button type="button" onClick={() => navigate('athlete-profile', { client: unaPersona })}
           style={testataPersona}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '0.5px' }}>
+            <span style={{ display: 'block', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '22px', fontWeight: '900', color: '#fff', letterSpacing: '0.5px' }}>
               {nomeCompleto(unaPersona)}
               {etichettaGiorni(giorniPersone[unaPersona.id]) && (
                 <span style={distintivoGiorni}>{etichettaGiorni(giorniPersone[unaPersona.id])}</span>
               )}
             </span>
-            <span style={{ display: 'block', color: 'var(--testo-medio)', fontSize: '13px', marginTop: '2px' }}>
-              {cycle.name} · settimana {settimana}{finita ? ' · extra, scheda finita' : ` di ${totale}`}
+            <span style={{ display: 'block', color: 'var(--testo-medio)', fontSize: '14px', marginTop: '2px' }}>
+              {cycle.name} · {testoSettimana}
             </span>
           </span>
-          <span style={{ color: 'var(--testo-fioco)', fontSize: '18px', flexShrink: 0 }}>›</span>
+          <Icona nome="avanti" size={20} style={{ color: 'var(--testo-fioco)' }} />
         </button>
       )}
 
       {!incorporato && (<>
       {/* Le schede del turno sopra i giorni: un tocco e si passa all'altra.
           Linguette di solo testo su una fascia scura, con quella aperta
-          sottolineata in arancione — diverse a colpo d'occhio dai pulsanti
-          pieni dei giorni, che stanno sotto. Con una scheda sola non c'è. */}
+          sottolineata in arancione. Con una scheda sola non c'è. */}
       {schedeTurno.length > 1 && (
         <div style={{ background: '#050505', borderBottom: '1px solid var(--sup-alta)', flexShrink: 0 }}>
           <div role="tablist" aria-label="Schede del turno" style={{ display: 'flex', overflowX: 'auto', padding: '0 8px' }}>
@@ -857,72 +829,74 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
           </div>
         </div>
       )}
-      <div style={{ display: 'flex', gap: '6px', padding: '10px 16px', flexShrink: 0, borderBottom: '1px solid var(--sup-alta)' }}>
-        {elencoGiorni(cycle).map(d => (
-          <button key={d} onClick={() => setDay(d)} style={{
-            flex: 1, minHeight: '44px', padding: '9px', borderRadius: '4px', border: 'none',
-            fontFamily: 'Barlow Condensed, sans-serif', fontSize: '15px', fontWeight: '700', letterSpacing: '1px',
-            background: day === d ? 'var(--accento)' : 'var(--sup)',
-            color: day === d ? '#fff' : 'var(--testo-debole)'
-          }}>{etichettaGiorno(d, giorniDi(cycle))}</button>
-        ))}
-      </div>
+      {/* I giorni: un interruttore a pastiglie, quello scelto pieno. */}
+      {elencoGiorni(cycle).length > 1 && (
+        <div style={{ padding: '10px 16px 0', flexShrink: 0 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${elencoGiorni(cycle).length}, minmax(0, 1fr))`, gap: '4px', background: 'var(--sup)', borderRadius: 'var(--r-pulsante)', padding: '4px' }}>
+            {elencoGiorni(cycle).map(d => (
+              <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)} style={{
+                minHeight: '46px', borderRadius: '11px', border: 'none', cursor: 'pointer',
+                fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '800', letterSpacing: '1px',
+                background: day === d ? 'var(--accento)' : 'transparent',
+                color: day === d ? '#fff' : 'var(--testo-medio)',
+              }}>{etichettaGiorno(d, giorniDi(cycle))}</button>
+            ))}
+          </div>
+        </div>
+      )}
 
-      {/* Tutto quello che resta del pannello «avanza settimana»: un numero, in
-          chiaro, uguale per tutte. Non si tocca e non si può sbagliare. */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: '10px',
-        padding: '9px 16px', flexShrink: 0,
-        borderBottom: '1px solid var(--sup-alta)', background: 'var(--sup)',
-      }}>
-        <span style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '800', letterSpacing: '1.5px', color: 'var(--testo-medio)', whiteSpace: 'nowrap' }}>
-          SETTIMANA <span style={{ color: 'var(--accento)', fontSize: '17px', fontWeight: '900' }}>{settimana}</span> {finita ? '· EXTRA' : `DI ${totale}`}
-        </span>
-        <span style={{ display: 'flex', gap: '3px', flex: 1 }} aria-hidden="true">
-          {Array.from({ length: totale }, (_, i) => i + 1).map(n => (
-            <span key={n} style={{
-              flex: 1, height: '4px', borderRadius: '2px',
-              background: n <= settimana ? 'var(--accento)' : 'var(--sup-alta)',
-            }} />
-          ))}
-        </span>
-      </div>
+      {/* Scheda finita ma ancora aperta: i pesi vanno in una settimana in
+          più (vedi settimanaVera). Da qui si prepara la nuova con un tocco. */}
       {finita && (
-        <div role="status" style={{
-          margin: '10px 16px 0', padding: '10px 12px', borderRadius: '6px', flexShrink: 0,
-          background: 'rgba(234,179,8,0.10)', border: '1px solid rgba(234,179,8,0.45)',
-          color: 'var(--attenzione)', fontSize: '14px', lineHeight: 1.4,
-        }}>
-          <strong style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '15px', letterSpacing: '1px' }}>⚠ SCHEDA FINITA</strong>
-          <span style={{ color: 'var(--testo-forte)' }}> · La settimana {totale} era l'ultima. I pesi di oggi si salvano a parte, come settimana {settimana}: quelli della {totale} restano com'erano. Quando puoi, completala in SCHEDE e preparane una nuova.</span>
+        <div role="status" style={strisciaFinita}>
+          <Icona nome="bandiera" size={20} style={{ color: 'var(--attenzione)', marginTop: '1px' }} />
+          <span style={{ flex: 1, minWidth: 0, color: 'var(--testo-forte)', fontSize: '14px', lineHeight: 1.35 }}>
+            <strong style={{ color: 'var(--attenzione)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '15px', letterSpacing: '1px' }}>SCHEDA FINITA</strong>
+            {' '}· La {totale} era l&apos;ultima settimana: i pesi di oggi si salvano a parte, come settimana {settimana}.
+          </span>
+          {!soloAtleti?.length && (
+            <button type="button" onClick={() => setNuovaDaQui(true)} style={pulsanteNuova}>NUOVA ›</button>
+          )}
         </div>
       )}
       </>)}
 
+      {/* Le linguette degli esercizi restano ferme in alto: si cambia
+          esercizio senza tornare su. */}
+      {!inCaricamento && !unaPersona && !affiancato && groups.length > 0 && (
+        <div style={{ padding: '12px 16px 4px', flexShrink: 0 }}>{renderLinguette(false)}</div>
+      )}
+
       <div style={scroll} ref={elencoRef}>
         {inCaricamento && <ScheletroElenco righe={4} />}
         {!inCaricamento && exercises.length === 0 && (
-          <div style={{ color: 'var(--bordo-forte)', fontSize: '14px', textAlign: 'center', padding: '32px', border: '1px dashed var(--sup-alta)', borderRadius: '6px' }}>
+          <div style={{ color: 'var(--testo-debole)', fontSize: '15px', textAlign: 'center', padding: '32px', border: '1px dashed var(--bordo)', borderRadius: 'var(--r-card)' }}>
             Nessun esercizio per il Giorno {day}.
           </div>
         )}
 
-        {!inCaricamento && !affiancato && groups.map((group, gi) => renderGruppo(group, gi))}
+        {/* Una persona sola (vista per atleta): tutti i suoi esercizi, uno
+            sotto l'altro. */}
+        {!inCaricamento && unaPersona && groups.map(group => (
+          <section key={chiaveGruppo(group)} aria-label={nomeGruppo(group)} style={{ marginBottom: '16px' }}>
+            {renderTestaGruppo(group, unaPersona)}
+            {renderPersona(unaPersona, group)}
+          </section>
+        ))}
 
-        {/* Sul tablet sdraiato la seduta usava solo la colonna in mezzo: un
-            terzo dello schermo restava nero, e gli esercizi si aprivano uno
-            alla volta. Ora a sinistra ci sono gli esercizi del giorno, a
-            destra le persone con i loro pesi: si passa dall'uno all'altro
-            con un tocco, senza aprire e chiudere. */}
-        {!inCaricamento && affiancato && groups.length > 0 && (
+        {!inCaricamento && !unaPersona && !affiancato && gruppoScelto && renderCorpo(gruppoScelto)}
+
+        {/* Sul tablet sdraiato: a sinistra gli esercizi del giorno, a destra
+            le persone con i loro pesi. */}
+        {!inCaricamento && !unaPersona && affiancato && groups.length > 0 && (
           <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
             {/* Sugli iPad da 1024 punti lo spazio è meno: la colonna dei
                 titoli si stringe fino al 40%, la destra resta comoda. */}
             <div style={{ width: 'min(300px, 40%)', flexShrink: 0, position: 'sticky', top: 0 }}>
-              {groups.map((group, gi) => renderGruppo(group, gi, 'testa'))}
+              {renderLinguette(true)}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              {groups.map((group, gi) => chiaveGruppo(group) === sceltoKey ? renderGruppo(group, gi, 'corpo') : null)}
+              {gruppoScelto && renderCorpo(gruppoScelto)}
             </div>
           </div>
         )}
@@ -950,9 +924,27 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
         />
       )}
 
+      {nuovaDaQui && (
+        <NuovaDaFinita scheda={cycle} persone={clients.length}
+          onChiudi={() => setNuovaDaQui(false)}
+          onFatta={(nuova, { modifica }) => {
+            setNuovaDaQui(false)
+            if (modifica) { navigate('cycle-form', { turnId: nuova.turn_id, cycleId: nuova.id }); return }
+            // Si resta nel turno, sulla scheda nuova: la vecchia è completata.
+            setSchedeTurno(prima => [nuova, ...prima.filter(s => s.id !== cycle.id)])
+            setSchedaScelta(nuova)
+            setDay(1)
+          }} />
+      )}
+
       <BottomNav active="home" navigate={navigate} goHome={goHome} />
     </div>
   )
+}
+
+/** «5x5» → «5 × 5»: le ripetizioni scritte grandi, in cima all'esercizio. */
+function scriviReps(testo) {
+  return String(testo ?? '').replace(/(\d)\s*[x×]\s*(\d)/i, '$1 × $2')
 }
 
 function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, totale, passo, onSave, onClose }) {
@@ -1149,16 +1141,77 @@ const testataPersona = {
   background: 'var(--acc-fondo)', borderBottom: '1px solid var(--acc-riempimento)',
 }
 
-// Le frecce dell'ordine, accanto al nome. Più piccole di quelle di TURNI
-// perché qui la riga è già piena, ma abbastanza da prenderle col pollice.
-const frecciaOrdine = { background: 'var(--sup-alta)', border: '1px solid var(--bordo)', color: '#fff', fontSize: '17px', lineHeight: 1, width: '44px', height: '40px', borderRadius: '3px', cursor: 'pointer', padding: 0 }
 const pannello = { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: 'var(--fondo)', overflow: 'hidden', position: 'relative' }
 const scroll = { flex: 1, overflowY: 'auto', padding: '10px 16px', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }
-// 38px: sotto questa misura il pollice sbaglia, e qui si tocca tutto il giorno.
-// Con il passo scritto sopra («+2,5») il tasto si allarga un poco e il testo
-// si stringe, perché ci stia senza andare a capo.
-const tastoConNumero = { width: 'auto', minWidth: '48px', padding: '0 4px', fontSize: '15px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800' }
-const tastoCarico = { width: '44px', height: '44px', flexShrink: 0, background: 'var(--sup-alta)', border: '1px solid var(--bordo-forte)', borderRadius: '5px', color: 'var(--testo-forte)', fontSize: '20px', fontWeight: '700', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'manipulation', cursor: 'pointer' }
+// I tasti dei chili: 76×60, il doppio di prima (44×44). Si toccano tutto
+// il giorno, spesso senza guardare, e con le mani sudate.
+const tastoGrande = {
+  width: '76px', height: '60px', flexShrink: 0, borderRadius: 'var(--r-pulsante)',
+  background: 'var(--sup-alta)', border: '1px solid var(--bordo-forte)', color: '#fff',
+  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '22px', fontWeight: '800', lineHeight: 1,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'manipulation', cursor: 'pointer', padding: 0,
+}
+const tastoPiu = { background: 'var(--acc-riempimento-forte)', border: '1px solid var(--accento)', color: 'var(--accento)' }
+// Il peso di oggi, grande in mezzo ai tasti: si tocca per i dettagli.
+const numeroPeso = {
+  ...comePulsante, flex: 1, minWidth: 0, minHeight: '60px', textAlign: 'center', cursor: 'pointer', touchAction: 'manipulation',
+}
+const pulsantePrec = {
+  ...comePulsante, flex: 1, minWidth: 0, minHeight: '46px', cursor: 'pointer', borderRadius: '12px', padding: '4px 10px',
+  display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', columnGap: '5px', rowGap: 0,
+  fontFamily: 'Barlow Condensed, sans-serif',
+}
+const cardPersona = {
+  background: 'var(--sup)', border: '1px solid var(--sup-alta)', borderRadius: 'var(--r-card)',
+  padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative',
+}
+const nomePersona = {
+  ...comePulsante, fontFamily: 'Barlow Condensed, sans-serif', fontSize: '22px', fontWeight: '800', color: '#fff',
+  letterSpacing: '0.3px', cursor: 'pointer', minHeight: '40px', textAlign: 'left', lineHeight: 1.1,
+}
+const nomeEsercizio = {
+  color: 'var(--testo-forte)', fontSize: '15px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800',
+  letterSpacing: '0.5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0,
+}
+const notaVisibile = {
+  display: 'flex', gap: '8px', background: 'rgba(234,179,8,0.07)', border: '1px solid rgba(234,179,8,0.25)',
+  borderRadius: '10px', padding: '8px 10px',
+}
+const titoloGruppo = {
+  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '28px', fontWeight: '900', color: '#fff',
+  letterSpacing: '0.5px', lineHeight: 1.05, margin: 0,
+}
+const tipoGruppo = {
+  display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '3px',
+  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '800', letterSpacing: '1.5px',
+}
+const pulsanteTimer = {
+  display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '46px', padding: '0 14px',
+  background: 'rgba(59,130,246,0.18)', border: '1px solid rgba(59,130,246,0.5)', borderRadius: '12px',
+  color: 'var(--circuito)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '800', letterSpacing: '1px',
+  touchAction: 'manipulation', cursor: 'pointer',
+}
+const filaLinguette = {
+  display: 'flex', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none',
+  margin: '0 -16px', padding: '2px 16px 4px', WebkitOverflowScrolling: 'touch',
+}
+const linguetta = {
+  display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '42px', maxWidth: '240px',
+  padding: '0 14px', borderRadius: '21px', background: 'var(--sup)', border: '1px solid var(--sup-alta)',
+  color: 'var(--testo-forte)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '700',
+  cursor: 'pointer', touchAction: 'manipulation',
+}
+const linguettaVerticale = { maxWidth: 'none', minHeight: '52px', borderRadius: '14px', padding: '8px 14px', textAlign: 'left' }
+const nomeLinguetta = { flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'left' }
+const strisciaFinita = {
+  display: 'flex', alignItems: 'flex-start', gap: '10px', margin: '10px 16px 0', padding: '9px 10px 9px 12px', flexShrink: 0,
+  borderRadius: '12px', background: 'rgba(234,179,8,0.09)', border: '1px solid rgba(234,179,8,0.4)',
+}
+const pulsanteNuova = {
+  flexShrink: 0, alignSelf: 'center', minHeight: '40px', padding: '0 10px', borderRadius: '10px', cursor: 'pointer',
+  background: 'rgba(234,179,8,0.14)', border: '1px solid rgba(234,179,8,0.6)', color: 'var(--attenzione)',
+  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', fontWeight: '800', letterSpacing: '0.5px',
+}
 
 // Quanto aspetta l'avviso del record dopo l'ultimo salvataggio (che a sua
 // volta parte quasi un secondo dopo l'ultimo tocco): il tempo di finire di
@@ -1175,7 +1228,6 @@ const distintivoGiorni = {
 
 // La riga che separa chi oggi è previsto da chi no.
 const separatoreNonPrevisti = {
-  borderTop: '1px solid var(--sup-alta)', padding: '8px 14px 6px',
-  background: 'rgba(255,255,255,0.03)', color: 'var(--testo-medio)',
-  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '13px', fontWeight: '700', letterSpacing: '1.5px',
+  padding: '10px 2px 0', color: 'var(--testo-medio)',
+  fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '800', letterSpacing: '1.5px',
 }

@@ -20,3 +20,6 @@
 - **Avvisi sul telefono** (notifiche push ai coach): non interessano, non
   proporli più (Ruggiero, 3/12/2026). Le segnalazioni e gli errori arrivano
   a Ruggiero per email (vedi supabase/migrazione-segnalazioni.sql).
+- **Modalità giro** (una persona alla volta a tutto schermo, si passa alla
+  successiva in ordine): in palestra non c'è un ordine fisso, non servirebbe
+  (Ruggiero, 3/12/2026).

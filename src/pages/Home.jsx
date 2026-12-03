@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, Fragment } from 'react'
 import { supabase } from '../supabaseClient'
 import { run } from '../lib/notify'
 import { comePulsante } from '../lib/stile'
@@ -21,8 +21,16 @@ import { caricaUltimi, personeAttive } from '../lib/assentiDb'
 import StrisciaSenzaRete from '../components/StrisciaSenzaRete'
 import { contaNovita, etichettaNovita } from '../lib/segnalazioni'
 import { turnoDOrigine } from '../lib/ospitiDb'
+import { turnoInCorso, prossimoTurno, orarioDi, statoScheda } from '../lib/avvisiTurno'
+import { pesiDiOggi } from '../lib/conteggioDb'
+import { pulsanteGiallo } from '../lib/kit'
+import { Icona } from '../components/Icone'
+import TurnoInCorso from '../components/TurnoInCorso'
+import ProssimoTurno from '../components/ProssimoTurno'
+import NuovaDaFinita from '../components/NuovaDaFinita'
 
 const GIORNI = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato']
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
 
 /**
  * Schermata iniziale: i turni, e basta.
@@ -66,9 +74,18 @@ export default function Home({ navigate, goHome, session, coach }) {
   // aprire i turni.
   const perAtleta = vistaTurni(coach) === PER_ATLETA
 
-  const oggi = new Date()
-  const giorno = GIORNI[oggi.getDay()]
-  const data = `${String(oggi.getDate()).padStart(2, '0')}·${String(oggi.getMonth() + 1).padStart(2, '0')}·${oggi.getFullYear()}`
+  // L'ora di adesso, rinfrescata ogni mezzo minuto (vedi sotto, inCorso).
+  const [adesso, setAdesso] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setAdesso(new Date()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  const giorno = GIORNI[adesso.getDay()]
+  const data = `${adesso.getDate()} ${MESI[adesso.getMonth()].toUpperCase()}`
+  // I pesi segnati oggi nel turno in corso: { idTurno: { fatti, totale } }.
+  const [conteggi, setConteggi] = useState({})
+  // Il foglio «NUOVA SCHEDA DA QUESTA» aperto: { scheda, persone }.
+  const [nuovaScheda, setNuovaScheda] = useState(null)
 
   // Invito una tantum allo sblocco biometrico: senza, l'interruttore nelle
   // impostazioni non lo troverebbe nessuno.
@@ -188,6 +205,59 @@ export default function Home({ navigate, goHome, session, coach }) {
     setLoading(false)
   }
 
+  // Quale turno è adesso e quale viene dopo: si ricontrolla ogni mezzo
+  // minuto, così la card del turno in corso passa al successivo da sola e il
+  // conto alla rovescia scende senza toccare niente.
+  const inCorso = riordina ? [] : turni.filter(t => turnoInCorso(orarioDi(t), adesso))
+  const prossimo = riordina ? null : prossimoTurno(turni.filter(t => !inCorso.includes(t)), adesso)
+  const inElenco = turni.filter(t => !inCorso.includes(t) && t !== prossimo?.turno)
+  const chiaveInCorso = inCorso.map(t => t.id).join(',')
+
+  // L'anello dei pesi segnati oggi, per il turno in corso: tutte le sue
+  // schede insieme. Arriva dopo il resto, come il riquadro di chi manca.
+  useEffect(() => {
+    if (loading || !chiaveInCorso) return
+    let vivo = true
+    ;(async () => {
+      const risultati = {}
+      for (const id of chiaveInCorso.split(',')) {
+        const attive = schede[id] || []
+        if (!attive.length) continue
+        const parti = await Promise.all(attive.map(s => pesiDiOggi(s, personeDellaScheda(s, atlete[id] || [], assegnazioni))))
+        risultati[id] = parti.some(x => x === null) ? null
+          : parti.reduce((a, x) => ({ fatti: a.fatti + x.fatti, totale: a.totale + x.totale }), { fatti: 0, totale: 0 })
+      }
+      if (vivo) setConteggi(risultati)
+    })()
+    return () => { vivo = false }
+  }, [loading, chiaveInCorso, schede, atlete, assegnazioni])
+
+  /** Cosa serve per disegnare un turno, comunque lo si mostri. */
+  function datiTurno(turno) {
+    const attive = schede[turno.id] || []
+    const gruppo = atlete[turno.id] || []
+    return {
+      attive, gruppo,
+      fuori: senzaScheda(gruppo, attive, assegnazioni).length,
+      // Un ospite senza scheda attiva non ha niente da aprire: resta
+      // visibile dentro il turno, fra gli ospiti di oggi, ma non qui.
+      ospitiQui: (ospiti[turno.id] || []).filter(g => g.scheda),
+      persone: s => (s ? personeDellaScheda(s, gruppo, assegnazioni) : gruppo),
+    }
+  }
+
+  // Vista per atleta: si apre l'elenco delle persone del turno; altrimenti
+  // la scheda toccata.
+  const apriTurno = (turno, scheda) => perAtleta
+    ? navigate('turn-atleti', { turn: turno })
+    : navigate('turn', { turn: turno, cycle: scheda || null })
+  const apriOspiti = (turno, g) => navigate('turn', {
+    turn: turno, cycle: g.scheda,
+    soloAtleti: g.persone.map(p => p.id),
+    sottotitolo: `Ospite · ${g.scheda.name}`,
+  })
+  const nuovaDa = (scheda, persone) => setNuovaScheda({ scheda, persone })
+
   return (
     <div style={pagina}>
       <StrisciaSenzaRete />
@@ -200,25 +270,23 @@ export default function Home({ navigate, goHome, session, coach }) {
                 dentro, invece di pulsanti sempre in vista. */}
             {!loading && ordineAttivo && turni.length > 1 && !riordina && (
               <MenuPuntini etichetta="Altre azioni sui turni" voci={[
-                { icona: '⇅', testo: 'Riordina i turni', azione: () => setRiordina(true) },
+                { icona: 'ordine', testo: 'Riordina i turni', azione: () => setRiordina(true) },
               ]} />
             )}
           </div>
-          <div style={{ color: 'var(--testo-debole)', fontSize: '12px', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '4px' }}>
+          <div style={{ color: 'var(--testo-debole)', fontSize: '14px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '2px' }}>
             {giorno.toUpperCase()} · {data}
           </div>
           {/* Niente scheletro di caricamento: il profilo è già scelto prima di
               arrivare qui, e il nome di chi si è è la cosa che deve comparire
               per prima. Con una credenziale per due coach, sapere con quale
               dei due si sta lavorando viene prima dei turni. */}
-          <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '32px', fontWeight: '900', letterSpacing: '1px', lineHeight: 1, color: '#fff' }}>
+          <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '34px', fontWeight: '900', letterSpacing: '1px', lineHeight: 1.05, color: '#fff' }}>
             COACH <span style={{ color: 'var(--accento)' }}>{coach?.name?.toUpperCase()}</span>
           </div>
         </div>
 
         {invitoBio && !loading && <InvitoImpronta onAttiva={() => navigate('settings')} onNo={() => { rifiutaInvito(); setInvitoBio(false) }} />}
-
-        {!riordina && <div style={etichetta}>I TUOI TURNI</div>}
 
         {/* In riordino il titolo dice cosa si sta facendo, e a destra c'è
             «Fine» — una parola, non un pulsante pieno. */}
@@ -241,7 +309,7 @@ export default function Home({ navigate, goHome, session, coach }) {
 
         {!loading && turni.length === 0 && (
           <div style={vuoto}>
-            <div style={{ fontSize: '30px', marginBottom: '10px' }}>◷</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px', color: 'var(--testo-debole)' }}><Icona nome="orologio" size={32} /></div>
             <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '19px', fontWeight: '700', color: 'var(--testo-forte)', letterSpacing: '0.5px', marginBottom: '6px' }}>
               Non hai ancora nessun turno
             </div>
@@ -257,13 +325,48 @@ export default function Home({ navigate, goHome, session, coach }) {
           <RiordinaTurni turni={turni} schede={schede} onSposta={muovi} />
         )}
 
-        {!loading && !riordina && turni.map((turno, i) => {
-          const attive = schede[turno.id] || []
-          const gruppo = atlete[turno.id] || []
-          const fuori = senzaScheda(gruppo, attive, assegnazioni).length
-          // Un ospite senza scheda attiva non ha niente da aprire: resta
-          // visibile dentro il turno, fra gli ospiti di oggi, ma non qui.
-          const ospitiQui = (ospiti[turno.id] || []).filter(g => g.scheda)
+        {/* Il turno di adesso, grande, in cima (vedi TurnoInCorso.jsx). */}
+        {!loading && inCorso.map(turno => {
+          const { attive, gruppo, fuori, ospitiQui, persone } = datiTurno(turno)
+          const scheda = attive[0] || null
+          const quante = perAtleta ? gruppo.length : persone(scheda).length
+          return (
+            <div key={turno.id} className="fadeUp">
+              <TurnoInCorso
+                turno={turno} scheda={scheda} persone={quante} adesso={adesso}
+                conteggio={conteggi[turno.id]}
+                altre={perAtleta ? [] : attive.slice(1)}
+                ospiti={perAtleta ? [] : ospitiQui.map(g => ({ ...g, chiave: g.scheda.id, nomi: g.persone.map(nomeECognome) }))}
+                senzaScheda={fuori}
+                onApri={() => apriTurno(turno, scheda)}
+                onApriAltra={s => navigate('turn', { turn: turno, cycle: s })}
+                onApriOspiti={g => apriOspiti(turno, g)}
+                onNuova={scheda && (!perAtleta || attive.length === 1) ? () => nuovaDa(scheda, quante) : null}
+              />
+            </div>
+          )
+        })}
+
+        {/* Il prossimo, con quanto manca (vedi ProssimoTurno.jsx). */}
+        {!loading && prossimo && (() => {
+          const { attive, ospitiQui } = datiTurno(prossimo.turno)
+          return (
+            <div className="fadeUp-1">
+              <ProssimoTurno turno={prossimo.turno} scheda={attive[0] || null} minuti={prossimo.minuti}
+                extra={perAtleta ? 0 : attive.length - 1 + ospitiQui.length}
+                onApri={() => apriTurno(prossimo.turno, attive[0])} />
+            </div>
+          )
+        })()}
+
+        {!loading && !riordina && inElenco.length > 0 && (
+          <div style={{ ...etichetta, marginTop: inCorso.length || prossimo ? '10px' : 0 }}>
+            {inCorso.length || prossimo ? 'GLI ALTRI TURNI' : 'I TUOI TURNI'}
+          </div>
+        )}
+
+        {!loading && !riordina && inElenco.map((turno, i) => {
+          const { attive, gruppo, fuori, ospitiQui, persone } = datiTurno(turno)
           // Vista per atleta: una card sola per turno, e dentro l'elenco delle
           // persone. Niente card «↳ ANCHE» né «↳ OSPITE»: schede e ospiti
           // stanno tutti in quell'elenco.
@@ -275,27 +378,34 @@ export default function Home({ navigate, goHome, session, coach }) {
                 altreSchede={attive.slice(1).map(s => s.name)}
                 atlete={gruppo}
                 senzaScheda={fuori}
-                onApri={() => navigate('turn-atleti', { turn: turno })}
+                onApri={() => apriTurno(turno, attive[0])}
               />
+              {attive.length === 1 && statoScheda(attive[0]) === 'finita' && (
+                <PulsanteNuova onClick={() => nuovaDa(attive[0], gruppo.length)} />
+              )}
             </div>
           )
 
           return (
             <div key={turno.id} className={`fadeUp-${Math.min(i + 1, 3)}`}>
               {(attive.length ? attive : [null]).map((scheda, k) => (
-                <CardTurno
-                  key={k}
-                  turno={turno}
-                  scheda={scheda}
-                  atlete={scheda ? personeDellaScheda(scheda, gruppo, assegnazioni) : gruppo}
-                  mostraOrario={k === 0}
-                  // Sulle schede successive il conteggio sarebbe una ripetizione
-                  // — a meno che la scheda sia per poche persone: allora è
-                  // proprio l'informazione che distingue le due card.
-                  mostraConteggio={k === 0 || assegnazioni[scheda?.id]?.size > 0}
-                  senzaScheda={k === 0 ? fuori : 0}
-                  onApri={() => navigate('turn', { turn: turno, cycle: scheda })}
-                />
+                <Fragment key={k}>
+                  <CardTurno
+                    turno={turno}
+                    scheda={scheda}
+                    atlete={persone(scheda)}
+                    mostraOrario={k === 0}
+                    // Sulle schede successive il conteggio sarebbe una ripetizione
+                    // — a meno che la scheda sia per poche persone: allora è
+                    // proprio l'informazione che distingue le due card.
+                    mostraConteggio={k === 0 || assegnazioni[scheda?.id]?.size > 0}
+                    senzaScheda={k === 0 ? fuori : 0}
+                    onApri={() => navigate('turn', { turn: turno, cycle: scheda })}
+                  />
+                  {scheda && statoScheda(scheda) === 'finita' && (
+                    <PulsanteNuova onClick={() => nuovaDa(scheda, persone(scheda).length)} />
+                  )}
+                </Fragment>
               ))}
               {ospitiQui.map(g => (
                 <CardTurno
@@ -306,11 +416,7 @@ export default function Home({ navigate, goHome, session, coach }) {
                   provenienza={daDove(g.persone[0])}
                   mostraOrario={false}
                   mostraConteggio={false}
-                  onApri={() => navigate('turn', {
-                    turn: turno, cycle: g.scheda,
-                    soloAtleti: g.persone.map(p => p.id),
-                    sottotitolo: `Ospite · ${g.scheda.name}`,
-                  })}
+                  onApri={() => apriOspiti(turno, g)}
                 />
               ))}
             </div>
@@ -323,7 +429,7 @@ export default function Home({ navigate, goHome, session, coach }) {
             <div style={riquadroAssenti}>
               {(tuttiAssenti ? assenti : assenti.slice(0, 5)).map(p => (
                 <button key={p.id} type="button" onClick={() => navigate('athlete-profile', { client: p })} style={rigaAssente}>
-                  <span style={{ flex: 1, minWidth: 0, fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '700', color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ flex: 1, minWidth: 0, fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '700', color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {nomeCompleto(p)}
                   </span>
                   <span style={{ color: 'var(--testo-medio)', fontSize: '13px', whiteSpace: 'nowrap', textAlign: 'right' }}>
@@ -347,28 +453,47 @@ export default function Home({ navigate, goHome, session, coach }) {
             Si accende quando una delle sue ha una risposta o un passo avanti. */}
         {segnalazioni !== null && !riordina && !loading && (
           <button type="button" onClick={() => navigate('segnalazioni')} style={{
-            ...comePulsante, display: 'flex', alignItems: 'center', gap: '12px', width: '100%', textAlign: 'left',
-            marginTop: '22px', padding: '12px 14px', minHeight: '56px', borderRadius: '8px', cursor: 'pointer',
+            ...comePulsante, display: 'flex', alignItems: 'center', gap: '12px', width: '100%', textAlign: 'left', boxSizing: 'border-box',
+            marginTop: '22px', padding: '10px 14px', minHeight: '60px', borderRadius: 'var(--r-pulsante)', cursor: 'pointer',
             background: segnalazioni ? 'var(--acc-fondo)' : 'var(--sup)',
             border: `1px solid ${segnalazioni ? 'var(--acc-bordo-forte)' : 'var(--sup-alta)'}`,
           }}>
-            <span aria-hidden="true" style={{ fontSize: '22px' }}>📮</span>
+            <span aria-hidden="true" style={tondoIcona}><Icona nome="segnalazioni" size={22} /></span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', color: '#fff', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '700' }}>
+              <span style={{ display: 'block', color: '#fff', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '700' }}>
                 {segnalazioni ? `SEGNALAZIONI · ${etichettaNovita(segnalazioni).toUpperCase()}` : 'Qualcosa non va, o hai un\'idea?'}
               </span>
               <span style={{ display: 'block', color: 'var(--testo-medio)', fontSize: '13px', marginTop: '1px' }}>
                 {segnalazioni ? 'Tocca per leggere' : 'Scrivilo qui, invece che su WhatsApp'}
               </span>
             </span>
-            <span aria-hidden="true" style={{ color: segnalazioni ? 'var(--accento)' : 'var(--testo-fioco)', fontSize: '18px' }}>›</span>
+            <Icona nome="avanti" size={20} style={{ color: segnalazioni ? 'var(--accento)' : 'var(--testo-fioco)' }} />
           </button>
         )}
 
         <div style={{ height: '14px' }} />
       </div>
       <BottomNav active="home" navigate={navigate} goHome={goHome} />
+
+      {nuovaScheda && (
+        <NuovaDaFinita scheda={nuovaScheda.scheda} persone={nuovaScheda.persone}
+          onChiudi={() => setNuovaScheda(null)}
+          onFatta={(nuova, { modifica }) => {
+            setNuovaScheda(null)
+            if (modifica) navigate('cycle-form', { turnId: nuova.turn_id, cycleId: nuova.id })
+            else loadData()
+          }} />
+      )}
     </div>
+  )
+}
+
+/** Sotto la card di una scheda finita: la nuova parte da lì (vedi NuovaDaFinita.jsx). */
+function PulsanteNuova({ onClick }) {
+  return (
+    <button type="button" onClick={onClick} style={{ ...pulsanteGiallo, minHeight: '48px', fontSize: '17px', margin: '-2px 0 10px' }}>
+      <Icona nome="copia" size={19} /> NUOVA SCHEDA DA QUESTA
+    </button>
   )
 }
 
@@ -379,7 +504,7 @@ function InvitoImpronta({ onAttiva, onNo }) {
       borderRadius: '6px', padding: '14px 15px', marginBottom: '18px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-        <span style={{ fontSize: '19px' }}>👆</span>
+        <Icona nome="impronta" size={22} style={{ color: 'var(--accento)' }} />
         <div style={{ color: 'var(--accento)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '1.5px' }}>
           PROTEGGI L'APP CON L'IMPRONTA
         </div>
@@ -404,14 +529,11 @@ function InvitoImpronta({ onAttiva, onNo }) {
 
 const pagina = { maxWidth: 'var(--colonna)', marginInline: 'auto', width: '100%', display: 'flex', flexDirection: 'column', height: 'var(--schermo)', background: 'var(--fondo)', overflow: 'hidden' }
 const scorrimento = { flex: 1, overflowY: 'auto', padding: '18px 16px', WebkitOverflowScrolling: 'touch' }
-const testata = { paddingBottom: '18px', borderBottom: '1px solid var(--sup)', marginBottom: '20px' }
-const etichetta = { color: 'var(--testo-debole)', fontSize: '12px', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', marginBottom: '11px' }
-const card = {
-  width: '100%', textAlign: 'left', cursor: 'pointer',
-  background: 'var(--sup)', border: '1px solid var(--sup-alta)',
-  borderLeft: '3px solid var(--accento)',
-  borderRadius: '8px', padding: '15px 14px', marginBottom: '9px',
-  font: 'inherit', color: 'inherit', WebkitAppearance: 'none',
+const testata = { paddingBottom: '16px', marginBottom: '6px' }
+const etichetta = { color: 'var(--testo-debole)', fontSize: '14px', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800', marginBottom: '10px' }
+const tondoIcona = {
+  width: '40px', height: '40px', borderRadius: '12px', background: 'var(--sup-alta)', color: 'var(--accento)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
 }
 const vuoto = {
   border: '1px dashed var(--bordo)', borderRadius: '8px',

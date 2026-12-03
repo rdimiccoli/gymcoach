@@ -149,7 +149,8 @@ function domanda(tabella, operazione, dati) {
       } else if (operazione === 'insert' || operazione === 'upsert') {
         const nuove = (Array.isArray(dati) ? dati : [dati]).map(x => ({ id: nuovoId('n'), ...(predefiniti[tabella]?.() || {}), ...x }))
         tab.push(...nuove)
-        risposta = { data: nuove, error: null }
+        // Con .single() Supabase dà la riga, non l'elenco.
+        risposta = { data: uno ? nuove[0] : nuove, error: null }
       } else if (operazione === 'update') {
         // Come il trigger della migrazione: stato o risposta cambiati → l'ora la mette il database.
         const ora = tabella === 'segnalazioni' && ('stato' in dati || 'risposta' in dati) ? { aggiornata: new Date().toISOString() } : {}
