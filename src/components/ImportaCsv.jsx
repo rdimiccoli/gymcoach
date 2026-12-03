@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { altezzaSchermo } from '../lib/stile'
 import { supabase } from '../supabaseClient'
 import { run, notifyOk } from '../lib/notify'
 import { eserciziDaCsv } from '../lib/csv'
@@ -83,7 +84,7 @@ export default function ImportaCsv({ cycleId, esistentiPerGiorno, onFatto, onClo
 
   return (
     <div className="velo-entra" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 250, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div className="foglio-entra" style={{ background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '22px 16px 32px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div className="foglio-entra" style={{ background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '22px 16px 32px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: altezzaSchermo(90), overflowY: 'auto' }}>
         <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '4px' }}>
           IMPORTA DA CSV
         </div>

@@ -88,7 +88,11 @@ async function apri(page, { scade = 3600, senzaRete = false } = {}) {
 test.use({ viewport: { width: 390, height: 844 } })
 
 test('senza rete il turno si riapre dalla copia sul telefono, e il peso parte dopo', async ({ page, context }) => {
-  const { scritture, errori } = await apri(page)
+  // L'orologio fermo come nelle altre prove: la settimana della scheda (qui la
+  // 10, extra) viene dal calendario, e con l'orologio vero cambia ogni lunedì.
+  // L'accesso scade un'ora dopo l'ora finta, non dopo quella vera.
+  await page.clock.setFixedTime(new Date('2026-11-27T13:35:00'))
+  const { scritture, errori } = await apri(page, { scade: Math.floor((new Date('2026-11-27T14:35:00') - Date.now()) / 1000) })
 
   // Con la rete: Home e turno, che lasciano la loro copia sul telefono.
   await expect(page.getByText('COACH')).toBeVisible()

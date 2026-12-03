@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense, Fragment } fr
 import { supabase } from '../supabaseClient'
 import { run, notifyOk, notifyError } from '../lib/notify'
 import { salvaCarichi, pesiInAttesa } from '../lib/coda'
-import { comePulsante } from '../lib/stile'
+import { comePulsante, altezzaSchermo } from '../lib/stile'
 import { tocco, conferma, festa } from '../lib/aptico'
 import { repsPerSettimana, raggruppaEsercizi, secondiDaTesto, settimanaDaCalendario, settimanaVera } from '../lib/schede'
 import { capacita } from '../lib/capacita'
@@ -1059,7 +1059,7 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
   }
 
   return (
-    <div className="foglio-entra" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '20px 16px 32px', zIndex: 50, maxHeight: '85vh', overflowY: 'auto' }}>
+    <div className="foglio-entra" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '20px 16px 32px', zIndex: 50, maxHeight: altezzaSchermo(85), overflowY: 'auto' }}>
       <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '2px' }}>
         {/* Cognome prima, come nell'elenco da cui si arriva qui: toccare
             «Esposito Vincenzo» e ritrovarsi «VINCENZO ESPOSITO» in testa fa

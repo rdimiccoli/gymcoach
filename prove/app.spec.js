@@ -270,6 +270,34 @@ for (const [nome, larghezza, altezza] of [['iPad 9,7"', 1024, 768], ['iPad 9ª g
   })
 }
 
+// Il 1/12/2026 Manu non riusciva a cercare un ospite sull'iPad: il foglio era
+// più alto dello schermo e il campo per cercare finiva fuori, in alto.
+for (const [nome, larghezza, altezza] of [['iPad sdraiato', 1112, 802], ['iPad in piedi', 834, 1080]]) {
+  test(`${nome}: il foglio degli ospiti sta tutto nello schermo, anche cercando`, async ({ page }) => {
+    await page.setViewportSize({ width: larghezza, height: altezza })
+    const errori = await apri(page)
+    // tante persone negli altri turni, come in palestra
+    await page.evaluate(() => {
+      for (let i = 0; i < 150; i++) window.__dbFinto.clients.push({ id: `x${i}`, name: `Nome${i}`, surname: `Cognome${i}`, turn_id: 't3', is_active: true })
+    })
+    await page.getByText('19:00').first().click()
+    await page.getByRole('button', { name: '+ OSPITE' }).click()
+    const titolo = page.getByText('CHI VIENE OGGI DA UN ALTRO TURNO?')
+    const campo = page.getByPlaceholder('Cerca nome o cognome')
+    await expect(titolo).toBeInViewport({ ratio: 1 })
+    await expect(campo).toBeInViewport({ ratio: 1 })
+    // si misura a foglio fermo, finita l'animazione di entrata
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'))
+    const prima = await campo.boundingBox()
+    await campo.fill('Cognome149')
+    await expect(page.getByRole('button', { name: /Cognome149 Nome149/ })).toBeInViewport()
+    // il campo non si è spostato mentre l'elenco si accorciava
+    expect((await campo.boundingBox()).y).toBeCloseTo(prima.y, 0)
+    await expect(page.getByRole('button', { name: 'FATTO' })).toBeInViewport({ ratio: 1 })
+    expect(errori).toEqual([])
+  })
+}
+
 test('iPad in piedi: una colonna sola', async ({ page }) => {
   await page.setViewportSize({ width: 810, height: 1080 })
   await apri(page)

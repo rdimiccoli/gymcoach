@@ -1,4 +1,4 @@
-import { comePulsante } from '../lib/stile'
+import { comePulsante, altezzaSchermo } from '../lib/stile'
 import { tocco } from '../lib/aptico'
 import { nomeCompleto } from '../lib/nomi'
 
@@ -51,7 +51,7 @@ export default function ScegliPersone({ atleti, scelte, onChange }) {
 
       {!perTutti && (
         <>
-          <div style={{ maxHeight: '38vh', overflowY: 'auto' }}>
+          <div style={{ maxHeight: altezzaSchermo(38), overflowY: 'auto' }}>
             {atleti.map(a => {
               const dentro = scelte.has(a.id)
               return (

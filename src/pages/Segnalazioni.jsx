@@ -6,7 +6,7 @@ import {
 } from '../lib/segnalazioni'
 import { quandoCorto } from '../lib/registroErrori'
 import { notifyError } from '../lib/notify'
-import { comePulsante } from '../lib/stile'
+import { comePulsante, altezzaSchermo } from '../lib/stile'
 import { ScheletroElenco } from '../components/Scheletro'
 import Stato from '../components/StatoSegnalazione'
 import TopBar from '../components/TopBar'
@@ -330,5 +330,5 @@ const secondario = { ...comePulsante, width: '100%', minHeight: '48px', borderRa
 const pulsanteFoto = { ...secondario, display: 'flex', alignItems: 'center', justifyContent: 'center' }
 const annulla = { ...comePulsante, width: '100%', minHeight: '44px', marginTop: '8px', color: 'var(--testo-medio)', fontSize: '15px', textAlign: 'center', cursor: 'pointer' }
 const velo = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }
-const foglio = { background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '22px 16px 28px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: '90vh', overflowY: 'auto', boxSizing: 'border-box' }
+const foglio = { background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '22px 16px 28px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: altezzaSchermo(90), overflowY: 'auto', boxSizing: 'border-box' }
 const titoloFoglio = { fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '8px' }

@@ -27,6 +27,19 @@
 
 export const NOVITA = [
   {
+    id: '2026-12-03',
+    data: '3 dicembre',
+    schede: [
+      {
+        icona: '🔎',
+        titolo: 'SULL\'iPad SI CERCANO DI NUOVO GLI OSPITI',
+        testo: 'Sugli iPad il foglio «+ OSPITE» era più alto dello schermo, e il campo per cercare nome e cognome finiva fuori, in alto. Adesso sta tutto dentro, e mentre scrivete il campo resta fermo.',
+        dove: ['APRI UN TURNO', '+ OSPITE', 'CERCA NOME O COGNOME'],
+        nota: 'L\'ha segnalato Manu dalle SEGNALAZIONI: funzionano! Sistemati anche il foglio DETTAGLI della seduta e gli altri fogli che si aprono dal basso.',
+      },
+    ],
+  },
+  {
     id: '2026-11-28-3',
     data: '28 novembre',
     schede: [

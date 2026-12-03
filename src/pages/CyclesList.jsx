@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { altezzaSchermo } from '../lib/stile'
 import { supabase } from '../supabaseClient'
 import { run, notifyOk, notifyError } from '../lib/notify'
 import { settimanaDaCalendario } from '../lib/schede'
@@ -420,7 +421,7 @@ export default function CyclesList({ navigate, goHome, coach }) {
 
       {cloneModal && (
         <div className="velo-entra" style={overlay}>
-          <div style={{ ...sheet, maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ ...sheet, maxHeight: altezzaSchermo(80), display: 'flex', flexDirection: 'column' }}>
             <div style={sheetTitle}>NUOVA SCHEDA</div>
             <div style={sheetSub}>Inizia da zero oppure clona una scheda esistente.</div>
             <button onClick={() => startNewCycle(cloneModal.turnId, null)} style={{ ...sheetBtnGrey, flexShrink: 0 }}>
@@ -549,7 +550,7 @@ const orangeSmall = { background: 'var(--accento)', border: 'none', color: '#fff
 const overlay = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 50, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }
 // maxHeight + scroll: con nome, data e l'elenco delle persone, su un telefono
 // piccolo il pulsante SALVA finirebbe sotto il bordo dello schermo.
-const sheet = { background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '24px 16px 36px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: '92dvh', overflowY: 'auto', boxSizing: 'border-box' }
+const sheet = { background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '24px 16px 36px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: altezzaSchermo(92), overflowY: 'auto', boxSizing: 'border-box' }
 const sheetTitle = { fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '6px' }
 const sheetSub = { color: 'var(--testo-debole)', fontSize: '13px', marginBottom: '20px' }
 const sheetBtnOrange = { width: '100%', background: 'var(--acc-fondo)', border: '1px solid var(--acc-bordo)', borderRadius: '6px', padding: '14px 16px', marginBottom: '10px', textAlign: 'left', cursor: 'pointer' }

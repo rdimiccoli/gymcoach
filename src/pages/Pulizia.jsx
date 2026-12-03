@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { run, notifyOk } from '../lib/notify'
 import { capacita } from '../lib/capacita'
-import { comePulsante } from '../lib/stile'
+import { comePulsante, altezzaSchermo } from '../lib/stile'
 import { nomeCompleto } from '../lib/nomi'
 import { maiAllenati, giornoCorto } from '../lib/assenti'
 import { caricaUltimi, personeAttive } from '../lib/assentiDb'
@@ -223,6 +223,6 @@ const spuntaAccesa = { background: 'var(--accento)', border: 'none' }
 const grande = { width: '100%', minHeight: '52px', marginTop: '12px', background: 'var(--accento)', border: 'none', borderRadius: '6px', color: '#fff', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '16px', fontWeight: '800', letterSpacing: '1.5px', cursor: 'pointer' }
 const annulla = { ...comePulsante, width: '100%', minHeight: '44px', marginTop: '6px', color: 'var(--testo-medio)', fontSize: '15px', textAlign: 'center', cursor: 'pointer' }
 const velo = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }
-const foglio = { background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '22px 16px 28px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: '90vh', overflowY: 'auto' }
+const foglio = { background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0', padding: '22px 16px 28px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: altezzaSchermo(90), overflowY: 'auto' }
 const titoloFoglio = { fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '8px' }
 const testoFoglio = { color: 'var(--testo-medio)', fontSize: '15px', lineHeight: 1.45, margin: '0 0 12px' }

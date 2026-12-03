@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { altezzaSchermo } from '../lib/stile'
 import { elencoGiorni } from '../lib/giorni'
 import { vociDelGiorno } from '../lib/scambiaGiorni'
 
@@ -29,7 +30,7 @@ export default function ScambiaGiorni({ giorni, mappa, iniziale, lavorando, onCo
     <div className="velo-entra" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
       <div className="foglio-entra" role="dialog" aria-label="Scambia i giorni" style={{
         background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)', borderRadius: '16px 16px 0 0',
-        padding: '24px 16px 30px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: '92vh', overflowY: 'auto',
+        padding: '24px 16px 30px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: altezzaSchermo(92), overflowY: 'auto',
       }}>
         <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '6px' }}>
           ⇄ SCAMBIA I GIORNI

@@ -7,6 +7,20 @@
  */
 
 /**
+ * Una parte dell'altezza dello schermo, per i fogli che salgono dal basso.
+ *
+ * MAI `90vh` o `88dvh` dentro l'app. Sui tablet tutta l'app è ingrandita
+ * (`zoom` in index.css) e lì dentro `vh` vale lo schermo MOLTIPLICATO per
+ * l'ingrandimento: un foglio da «90vh» era alto il 117% dello schermo, e la
+ * parte in alto — il titolo, il campo per cercare — finiva fuori. Il
+ * 1/12/2026 Manu non riusciva a cercare un ospite sull'iPad.
+ * `--schermo` è già diviso per l'ingrandimento: è lo schermo vero.
+ *
+ *   style={{ maxHeight: altezzaSchermo(90) }}
+ */
+export const altezzaSchermo = percento => `calc(var(--schermo) * ${percento / 100})`
+
+/**
  * Ripristina l'aspetto che il browser mette d'ufficio su un <button>.
  *
  * Otto elementi cliccabili erano <div onClick>: non raggiungibili da tastiera

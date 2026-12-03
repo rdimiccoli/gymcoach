@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { capacita } from '../lib/capacita'
-import { comePulsante, distintivoSilver, aloneSilver } from '../lib/stile'
+import { comePulsante, distintivoSilver, aloneSilver, altezzaSchermo } from '../lib/stile'
 import { tocco } from '../lib/aptico'
 import { settimanaDaCalendario } from '../lib/schede'
 import { caricaOspitiDiOggi, ospitiPossibili, segnaOspite, daDove } from '../lib/ospitiDb'
@@ -267,10 +267,15 @@ const sfondo = {
   display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
 }
 
+// Alto sempre uguale, e non «al massimo»: il foglio sta attaccato al fondo, e
+// se si accorciasse mentre si scrive un nome (l'elenco filtrato diventa corto)
+// il campo per cercare scenderebbe verso la tastiera, sotto il dito. Così
+// resta fermo dov'è. La misura tiene conto dell'ingrandimento dei tablet
+// (vedi altezzaSchermo).
 const foglio = {
   background: 'var(--superficie-modale)', borderTop: '1px solid var(--bordo)',
   borderRadius: '16px 16px 0 0', padding: '24px 16px 30px', width: '100%', maxWidth: 'var(--colonna)',
-  maxHeight: '88dvh', display: 'flex', flexDirection: 'column', boxSizing: 'border-box',
+  height: altezzaSchermo(88), display: 'flex', flexDirection: 'column', boxSizing: 'border-box',
 }
 
 const pulsanteFatto = {
