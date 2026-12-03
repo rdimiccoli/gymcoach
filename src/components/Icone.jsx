@@ -140,6 +140,10 @@ const ICONE = {
   impronta: <><path d="M12 11v4" /><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5" /><path d="M5.5 12a6.5 6.5 0 0 1 13 0v3" /><path d="M9.5 21c-.9-1.8-1.6-4-1.6-6.5" /><path d="M14.5 21c.6-1.6 1-3.6 1-5.5" /></>,
   attesa: <path d="M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9" />,
   gioca: <path d="M7 4l13 8-13 8z" />,
+  pausa: { disegno: <path d="M8 5v14M16 5v14" />, spessore: 3 },
+  carica: <><path d="M12 15V3" /><path d="M7 8l5-5 5 5" /><path d="M5 20h14" /></>,
+  novita: <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" />,
+  esci: <><path d="M14 4h5v16h-5" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>,
   // Tre puntini in fila, per il menu delle azioni: punti, non tratti.
   puntini: { disegno: <path d="M5 12h.01M12 12h.01M19 12h.01" />, spessore: 3.6 },
 }
@@ -154,6 +158,15 @@ export function Icona({ nome, size = 22, spessore, style }) {
       {disegno}
     </svg>
   )
+}
+
+/**
+ * Un'icona dentro una riga di testo, al posto dell'emoji davanti a una
+ * parola: «🗑 SÌ, ELIMINA» → <IconaTesto nome="cestino" />SÌ, ELIMINA.
+ * Sta sulla riga del testo e ne prende il colore.
+ */
+export function IconaTesto({ nome, size = 18 }) {
+  return <Icona nome={nome} size={size} style={{ display: 'inline-block', verticalAlign: '-0.2em', marginRight: '0.4em' }} />
 }
 
 /** Per i test e per chi deve sapere se un nome è un'icona o un'emoji. */

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IconaOcchio } from '../components/Icone'
 import { supabase } from '../supabaseClient'
+import { Icona } from '../components/Icone'
 
 export default function ChangePassword({ onDone }) {
   const [password, setPassword] = useState('')
@@ -39,7 +40,7 @@ export default function ChangePassword({ onDone }) {
 
       {success ? (
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '36px', marginBottom: '12px' }}>✅</div>
+          <div aria-hidden="true" style={{ width: '64px', height: '64px', borderRadius: '50%', margin: '0 auto 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(34,197,94,0.14)', border: '1px solid rgba(34,197,94,0.5)', color: 'var(--ok)' }}><Icona nome="spunta" size={34} spessore={2.6} /></div>
           <div style={{ color: 'var(--accento)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '700', letterSpacing: '1px' }}>PASSWORD AGGIORNATA</div>
           <div style={{ color: 'var(--testo-debole)', fontSize: '13px', marginTop: '6px' }}>Accesso in corso...</div>
         </div>

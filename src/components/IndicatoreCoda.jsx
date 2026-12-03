@@ -1,6 +1,7 @@
 import { comePulsante } from '../lib/stile.js'
 import { useState, useEffect } from 'react'
 import { subscribeCoda, sincronizza } from '../lib/coda'
+import { Icona } from './Icone'
 
 /**
  * Compare solo se c'è davvero qualcosa in attesa. Serve a due cose: dire alla
@@ -31,7 +32,7 @@ export default function IndicatoreCoda() {
       boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
       cursor: inCorso ? 'default' : 'pointer',
     }}>
-      <span style={{ fontSize: '15px' }}>{inCorso ? '⏳' : '📡'}</span>
+      <Icona nome={inCorso ? 'attesa' : 'senzaRete'} size={20} style={{ color: 'var(--attenzione)' }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: 'var(--attenzione)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
           {quanti} {quanti === 1 ? 'CARICO IN ATTESA' : 'CARICHI IN ATTESA'}

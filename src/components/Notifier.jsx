@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { subscribe } from '../lib/notify'
+import { Icona } from './Icone'
 
 export default function Notifier() {
   const [messages, setMessages] = useState([])
@@ -23,11 +24,14 @@ export default function Notifier() {
             display: 'flex', alignItems: 'center', gap: '10px',
             pointerEvents: 'auto', cursor: 'pointer',
           }}>
-          <span style={{ fontSize: '16px', flexShrink: 0 }}>{m.type === 'error' ? '⚠️' : '✓'}</span>
+          {/* Il record ha la sua coppa: il testo arriva con «🏆» davanti, e qui
+              diventa l'icona disegnata come tutte le altre. */}
+          <Icona nome={m.type === 'error' ? 'attenzione' : m.text.startsWith('🏆') ? 'record' : 'spunta'} size={19}
+            style={{ color: m.type === 'error' ? '#fca5a5' : m.text.startsWith('🏆') ? 'var(--attenzione)' : '#86efac' }} />
           <span style={{
             color: m.type === 'error' ? '#fca5a5' : '#86efac',
             fontSize: '14px', lineHeight: 1.35, flex: 1,
-          }}>{m.text}</span>
+          }}>{m.text.replace(/^🏆\s*/, '')}</span>
         </div>
       ))}
     </div>

@@ -13,6 +13,7 @@ import TopBar from '../components/TopBar'
 import BottomNav from '../components/BottomNav'
 import { nomeCompleto } from '../lib/nomi'
 import NotaPersona from '../components/NotaPersona'
+import { Icona, IconaTesto } from '../components/Icone'
 
 export default function Turns({ navigate, goHome, coach }) {
   const [turns, setTurns] = useState([])
@@ -307,7 +308,7 @@ export default function Turns({ navigate, goHome, coach }) {
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
               <button onClick={() => openEditClient(client)} aria-label={`Modifica ${nomeCompleto(client)}`}
                 style={{ background: 'var(--sup-alta)', border: '1px solid var(--bordo)', color: 'var(--testo-chiaro)', fontSize: '15px', minWidth: '44px', minHeight: '44px', padding: '0 10px', borderRadius: '4px' }}>
-                ✏️
+                <Icona nome="modifica" size={19} />
               </button>
               <button onClick={() => toggleClient(client)}
                 style={{ background: 'var(--sup-alta)', border: '1px solid var(--sup-alta)', color: 'var(--testo-medio)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '1px', minHeight: '44px', padding: '0 10px', borderRadius: '4px' }}>
@@ -315,7 +316,7 @@ export default function Turns({ navigate, goHome, coach }) {
               </button>
               <button onClick={() => confirmDeleteClient(client)} aria-label={`Elimina ${nomeCompleto(client)}`}
                 style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', color: 'rgba(239,68,68,0.85)', fontSize: '15px', minWidth: '44px', minHeight: '44px', padding: '0 10px', borderRadius: '4px' }}>
-                🗑
+                <Icona nome="cestino" size={19} />
               </button>
             </div>
             )}
@@ -403,7 +404,7 @@ export default function Turns({ navigate, goHome, coach }) {
               nienteDaPerdere="Non ha ancora carichi né note: non si perde niente." />
             <button onClick={executeDeleteClient} disabled={perdite === undefined}
               style={{ ...bigBtn, background: 'rgba(239,68,68,0.9)', marginBottom: '10px', opacity: perdite === undefined ? 0.4 : 1 }}>
-              🗑 SÌ, ELIMINA
+              <IconaTesto nome="cestino" />SÌ, ELIMINA
             </button>
             <button onClick={() => setDeleteConfirm(null)} style={cancelBtn}>Annulla</button>
           </div>
@@ -492,7 +493,7 @@ export default function Turns({ navigate, goHome, coach }) {
             <button onClick={() => setRenameTurnModal(null)} style={cancelBtn}>Annulla</button>
             <button onClick={() => { const id = renameTurnModal.id; setRenameTurnModal(null); deleteTurn(id) }}
               style={{ width: '100%', marginTop: '18px', minHeight: '48px', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: '6px', color: 'rgba(239,68,68,0.95)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '15px', fontWeight: '700', letterSpacing: '1.5px' }}>
-              🗑 ELIMINA IL TURNO
+              <IconaTesto nome="cestino" />ELIMINA IL TURNO
             </button>
           </div>
         </div>
@@ -510,7 +511,7 @@ export default function Turns({ navigate, goHome, coach }) {
               senzaNumeri="Si cancellano anche tutte le persone del turno, le sue schede e tutti i carichi registrati."
               nienteDaPerdere="Il turno è vuoto: non ci sono persone né schede, non si perde niente." />
             <button onClick={executeDeleteTurn} disabled={perdite === undefined}
-              style={{ ...bigBtn, background: 'rgba(239,68,68,0.9)', marginBottom: '10px', opacity: perdite === undefined ? 0.4 : 1 }}>🗑 SÌ, ELIMINA</button>
+              style={{ ...bigBtn, background: 'rgba(239,68,68,0.9)', marginBottom: '10px', opacity: perdite === undefined ? 0.4 : 1 }}><IconaTesto nome="cestino" />SÌ, ELIMINA</button>
             <button onClick={() => setDeleteTurnConfirm(null)} style={cancelBtn}>Annulla</button>
           </div>
         </div>

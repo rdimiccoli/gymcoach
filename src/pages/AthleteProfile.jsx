@@ -8,6 +8,7 @@ import { ScheletroStorico } from '../components/Scheletro'
 import TopBar from '../components/TopBar'
 import BottomNav from '../components/BottomNav'
 import { nomeCompleto } from '../lib/nomi'
+import { IconaTesto } from '../components/Icone'
 
 // La settimana esatta. Prima si scriveva «Sett. 1–2» sia per la prima sia
 // per la seconda — le coppie di settimane delle ripetizioni — e due carichi
@@ -186,7 +187,7 @@ export default function AthleteProfile({ navigate, goBack, goHome, params }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px', flexWrap: 'wrap' }}>
                         <Stato a={a} />
                         {a.alMassimo && (
-                          <span style={{ color: 'var(--attenzione)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800', letterSpacing: '0.5px' }}>🏆 AL SUO MASSIMO</span>
+                          <span style={{ color: 'var(--attenzione)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '800', letterSpacing: '0.5px' }}><IconaTesto nome="record" size={14} />AL SUO MASSIMO</span>
                         )}
                       </div>
                     </div>
@@ -224,7 +225,7 @@ export default function AthleteProfile({ navigate, goBack, goHome, params }) {
                             <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '600', color: i === 0 ? '#fff' : 'var(--testo-chiaro)', letterSpacing: '0.3px' }}>
                               {entry.cycleName}
                               {i === 0 && <span style={{ marginLeft: '6px', color: 'var(--accento)', fontSize: '12px', fontWeight: '700', letterSpacing: '1px' }}>ULTIMO</span>}
-                              {entry.record && <span style={{ marginLeft: '6px', color: 'var(--attenzione)', fontSize: '12px', fontWeight: '700', letterSpacing: '1px' }}>🏆 RECORD</span>}
+                              {entry.record && <span style={{ marginLeft: '6px', color: 'var(--attenzione)', fontSize: '12px', fontWeight: '700', letterSpacing: '1px' }}><IconaTesto nome="record" size={14} />RECORD</span>}
                             </div>
                             <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
                               <span style={{ color: 'var(--testo-fioco)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif' }}>

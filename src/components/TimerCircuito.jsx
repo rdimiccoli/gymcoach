@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { secondiDaTesto, numeroDaTesto } from '../lib/schede'
+import { Icona, IconaTesto } from './Icone'
 
 /**
  * Timer a schermo intero per i circuiti.
@@ -136,7 +137,9 @@ export default function TimerCircuito({ group, onClose }) {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
         {fase === 'fine' ? (
           <>
-            <div style={{ fontSize: '64px' }}>🎉</div>
+            <div style={{ width: '88px', height: '88px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(34,197,94,0.14)', border: '1px solid rgba(34,197,94,0.5)', color: 'var(--ok)' }}>
+              <Icona nome="spunta" size={48} spessore={2.6} />
+            </div>
             <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '32px', fontWeight: '900', color: 'var(--ok)', letterSpacing: '2px' }}>
               CIRCUITO COMPLETATO
             </div>
@@ -175,7 +178,7 @@ export default function TimerCircuito({ group, onClose }) {
               else setInPausa(true)
             }}
             style={{ ...tasto, flex: 2, background: inPausa ? 'var(--accento)' : 'var(--sup-alta)', color: inPausa ? '#fff' : 'var(--testo-forte)', border: inPausa ? 'none' : '1px solid var(--bordo-forte)' }}>
-            {inPausa ? '▶ RIPRENDI' : '⏸ PAUSA'}
+            {inPausa ? <><IconaTesto nome="gioca" />RIPRENDI</> : <><IconaTesto nome="pausa" />PAUSA</>}
           </button>
         )}
         <button onClick={onClose} style={{ ...tasto, flex: 1, background: 'transparent', border: '1px solid var(--bordo-forte)', color: 'var(--testo-chiaro)' }}>

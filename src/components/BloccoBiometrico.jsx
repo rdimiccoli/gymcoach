@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { verificaIdentita, disattivaBlocco } from '../lib/biometria'
+import { Icona, IconaTesto } from './Icone'
 
 /**
  * Schermata di blocco mostrata all'apertura dell'app quando lo sblocco
@@ -49,8 +50,8 @@ export default function BloccoBiometrico({ nomeCoach, onSbloccato, onEsci }) {
         </div>
       )}
 
-      <div style={{ fontSize: '64px', margin: '40px 0 8px', lineHeight: 1 }}>
-        {verifica ? '⏳' : '🔒'}
+      <div style={{ margin: '40px 0 8px', color: 'var(--accento)', display: 'flex', justifyContent: 'center' }}>
+        <Icona nome={verifica ? 'attesa' : 'lucchetto'} size={64} spessore={1.6} />
       </div>
       <div style={{ color: 'var(--testo-medio)', fontSize: '14px', marginBottom: '32px', maxWidth: '280px', lineHeight: 1.45 }}>
         {verifica
@@ -81,7 +82,7 @@ export default function BloccoBiometrico({ nomeCoach, onSbloccato, onEsci }) {
         fontWeight: '800', letterSpacing: '2px',
         opacity: verifica ? 0.5 : 1, cursor: 'pointer',
       }}>
-        {verifica ? 'ATTENDI...' : '👆 SBLOCCA'}
+        {verifica ? 'ATTENDI...' : <><IconaTesto nome="impronta" size={20} />SBLOCCA</>}
       </button>
 
       {credenzialePersa && (

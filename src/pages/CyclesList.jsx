@@ -22,6 +22,7 @@ import { giorniDi } from '../lib/giorni'
 import { personeDellaScheda } from '../lib/assegnazioni'
 import { mappaGiorni } from '../lib/giorniPersona'
 import { caricaGiorniPersona, salvaGiorniPersona } from '../lib/giorniPersonaDb'
+import { IconaTesto } from '../components/Icone'
 
 export default function CyclesList({ navigate, goHome, coach }) {
   const [turns, setTurns] = useState([])
@@ -335,7 +336,7 @@ export default function CyclesList({ navigate, goHome, coach }) {
               {isAlert && activeCycle && (
                 <div style={{ background: 'rgba(234,179,8,0.1)', border: '1px solid rgba(234,179,8,0.35)', borderRadius: '6px', padding: '10px 14px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ color: 'var(--attenzione)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '1px' }}>⚠ TUTTI ALLA SETTIMANA {settimaneDi(activeCycle)}</div>
+                    <div style={{ color: 'var(--attenzione)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '1px' }}><IconaTesto nome="attenzione" size={15} />TUTTI ALLA SETTIMANA {settimaneDi(activeCycle)}</div>
                     <div style={{ color: 'var(--testo-debole)', fontSize: '12px', marginTop: '2px' }}>È ora di completare questa scheda?</div>
                   </div>
                   <button onClick={() => setCompleteModal(activeCycle)} style={{ background: 'var(--attenzione)', border: 'none', borderRadius: '4px', padding: '0 14px', minHeight: '40px', color: '#000', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '12px', fontWeight: '800', letterSpacing: '1px' }}>
@@ -386,13 +387,13 @@ export default function CyclesList({ navigate, goHome, coach }) {
                         APRI →
                       </button>
                       <MenuPuntini etichetta={`Altre azioni per ${cycle.name}`} voci={[
-                        { icona: '📤', testo: 'Condividi', azione: () => navigate('cycle-share', { cycleId: cycle.id, cycleName: cycle.name }) },
-                        { icona: '✏️', testo: 'Modifica', azione: () => apriModifica(cycle) },
+                        { icona: 'condividi', testo: 'Condividi', azione: () => navigate('cycle-share', { cycleId: cycle.id, cycleName: cycle.name }) },
+                        { icona: 'modifica', testo: 'Modifica', azione: () => apriModifica(cycle) },
                         giorniPersonaAttivi && cycle.is_active && giorniDi(cycle) > 1 &&
-                          { icona: '📅', testo: 'Giorni di ognuno', azione: () => apriGiorni(cycle) },
-                        { icona: '⬇', testo: 'Scarica CSV', azione: () => esportaCsv(cycle) },
-                        cycle.is_active && { icona: '✓', testo: 'Completa', azione: () => setCompleteModal(cycle) },
-                        { icona: '🗑', testo: 'Elimina', pericolo: true, azione: () => apriEliminazione(cycle, turn.id) },
+                          { icona: 'calendario', testo: 'Giorni di ognuno', azione: () => apriGiorni(cycle) },
+                        { icona: 'scarica', testo: 'Scarica CSV', azione: () => esportaCsv(cycle) },
+                        cycle.is_active && { icona: 'bandiera', testo: 'Completa', azione: () => setCompleteModal(cycle) },
+                        { icona: 'cestino', testo: 'Elimina', pericolo: true, azione: () => apriEliminazione(cycle, turn.id) },
                       ]} />
                     </div>
                   </div>
@@ -425,11 +426,11 @@ export default function CyclesList({ navigate, goHome, coach }) {
             <div style={sheetTitle}>NUOVA SCHEDA</div>
             <div style={sheetSub}>Inizia da zero oppure clona una scheda esistente.</div>
             <button onClick={() => startNewCycle(cloneModal.turnId, null)} style={{ ...sheetBtnGrey, flexShrink: 0 }}>
-              <div style={{ fontSize: '14px', fontWeight: '700', color: '#fff', letterSpacing: '1px' }}>✏️ INIZIA DA ZERO</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: '#fff', letterSpacing: '1px' }}><IconaTesto nome="modifica" />INIZIA DA ZERO</div>
             </button>
             {allCycles.length > 0 && (
               <>
-                <div style={{ color: 'var(--testo-fioco)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '8px', flexShrink: 0 }}>📋 CLONA DA UNA SCHEDA ESISTENTE</div>
+                <div style={{ color: 'var(--testo-fioco)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '8px', flexShrink: 0 }}><IconaTesto nome="copia" size={15} />CLONA DA UNA SCHEDA ESISTENTE</div>
                 <div style={{ overflowY: 'auto', flex: 1, WebkitOverflowScrolling: 'touch' }}>
                   {allCycles.map(cycle => (
                     <button key={cycle.id} onClick={() => startNewCycle(cloneModal.turnId, cycle.id)}
@@ -531,7 +532,7 @@ export default function CyclesList({ navigate, goHome, coach }) {
             )}
             <button onClick={() => deleteCycle(deleteModal.cycle, deleteModal.turnId)} disabled={perdite === undefined}
               style={{ ...sheetBtnGrey, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', marginBottom: '10px', opacity: perdite === undefined ? 0.4 : 1 }}>
-              <div style={{ fontSize: '14px', fontWeight: '700', color: 'rgba(239,68,68,0.9)', letterSpacing: '1px' }}>🗑 SÌ, ELIMINA</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'rgba(239,68,68,0.9)', letterSpacing: '1px' }}><IconaTesto nome="cestino" />SÌ, ELIMINA</div>
             </button>
             <button onClick={() => setDeleteModal(null)} style={cancelBtn}>Annulla</button>
           </div>

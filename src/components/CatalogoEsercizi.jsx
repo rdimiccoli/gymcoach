@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient'
 import { run, notifyOk } from '../lib/notify'
 import { quantoEUsato, rinominaEsercizio, eliminaEsercizio, unisciEsercizi } from '../lib/eserciziDb'
 import { ScheletroElenco } from './Scheletro'
+import { IconaTesto } from './Icone'
 
 /**
  * Il catalogo degli esercizi, tutto in un posto. Sta in SCHEDE, sotto la
@@ -169,7 +170,7 @@ export default function CatalogoEsercizi() {
 
               <button onClick={() => setConferma(true)} disabled={!uso || lavoro}
                 style={{ ...pulsanteElimina, opacity: !uso || lavoro ? 0.4 : 1 }}>
-                🗑 ELIMINA ESERCIZIO
+                <IconaTesto nome="cestino" />ELIMINA ESERCIZIO
               </button>
               <button onClick={chiudi} style={annulla}>Annulla</button>
             </>)}
@@ -181,7 +182,7 @@ export default function CatalogoEsercizi() {
                 // Il banner rosso: dice cosa si perde, con i numeri veri.
                 <div style={{ ...riquadro, borderColor: 'rgba(239,68,68,0.5)', background: 'rgba(239,68,68,0.10)' }}>
                   <div style={{ color: '#f87171', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '900', letterSpacing: '1px', fontSize: '17px', marginBottom: '6px' }}>
-                    ⚠ ATTENZIONE
+                    <IconaTesto nome="attenzione" />ATTENZIONE
                   </div>
                   <div style={{ color: '#fff', fontSize: '14px', lineHeight: 1.5 }}>
                     Questo esercizio è usato in <b>{uso.schede} {uso.schede === 1 ? 'scheda' : 'schede'}</b>.

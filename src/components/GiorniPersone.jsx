@@ -3,6 +3,7 @@ import { altezzaSchermo } from '../lib/stile'
 import { elencoGiorni } from '../lib/giorni'
 import { cambiaGiorno, normalizza } from '../lib/giorniPersona'
 import { nomeCompleto } from '../lib/nomi'
+import { IconaTesto } from './Icone'
 
 /**
  * Chi fa quali giorni di una scheda: una riga per persona, con un pulsante
@@ -31,7 +32,7 @@ export default function GiorniPersone({ scheda, giorni, persone, scelteIniziali,
         padding: '22px 16px 28px', width: '100%', maxWidth: 'var(--colonna)', maxHeight: altezzaSchermo(92), overflowY: 'auto',
       }}>
         <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>
-          📅 GIORNI DI OGNUNO
+          <IconaTesto nome="calendario" />GIORNI DI OGNUNO
         </div>
         <div style={{ color: 'var(--accento)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '15px', fontWeight: '700', marginTop: '2px' }}>
           {scheda.name}

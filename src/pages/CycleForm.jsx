@@ -21,6 +21,7 @@ import ScegliPersone, { sceltaValida } from '../components/ScegliPersone'
 const ImportaCsv = lazy(() => import('../components/ImportaCsv'))
 import TopBar from '../components/TopBar'
 import BottomNav from '../components/BottomNav'
+import { Icona, IconaTesto } from '../components/Icone'
 
 // Una riga con day nullo o fuori range faceva crashare l'app
 // (map[e.day] undefined) invece di essere semplicemente ignorata.
@@ -732,7 +733,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
       <div style={scroll}>
         {cloneInfo && (
           <div style={{ background: 'var(--acc-fondo)', border: '1px solid var(--acc-bordo-tenue)', borderRadius: '6px', padding: '12px 14px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '18px' }}>📋</span>
+            <Icona nome="copia" size={20} style={{ color: 'var(--accento)' }} />
             <div>
               <div style={{ color: 'var(--accento)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '1px' }}>CLONANDO DA</div>
               <div style={{ color: 'var(--testo-forte)', fontSize: '14px', marginTop: '1px' }}>{cloneInfo?.name}</div>
@@ -775,7 +776,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
         )}
         <button onClick={createCycle} disabled={!cycleName.trim() || saving || !sceltaValida(scelte, atletiTurno)}
           style={{ ...bigBtn, marginTop: '28px', opacity: !cycleName.trim() || !sceltaValida(scelte, atletiTurno) ? 0.3 : 1 }}>
-          {saving ? (cloneFromId ? 'CLONO...' : 'CREAZIONE...') : (cloneFromId ? '📋 CLONA E INIZIA' : 'AVANTI → INSERISCI ESERCIZI')}
+          {saving ? (cloneFromId ? 'CLONO...' : 'CREAZIONE...') : (cloneFromId ? <><IconaTesto nome="copia" />CLONA E INIZIA</> : 'AVANTI → INSERISCI ESERCIZI')}
         </button>
       </div>
       <BottomNav active="cycles" navigate={navigate} goHome={goHome} />
@@ -857,14 +858,14 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
                     border: draggingIdx !== null ? `${gruppoSotto === group.label ? '2px solid' : '1px dashed'} ${accent}` : 'none',
                   }}>
                   <div style={{ color: accent, fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif' }}>
-                    {isCircuit ? '🔄 CIRCUITO' : '⚡ SUPERSERIE'} {group.label.replace('SS-','').replace('CIR-','')}
+                    <IconaTesto nome={isCircuit ? 'circuito' : 'superserie'} size={14} />{isCircuit ? 'CIRCUITO' : 'SUPERSERIE'} {group.label.replace('SS-','').replace('CIR-','')}
                   </div>
                   {/* Un gruppo con un esercizio solo è quasi sempre il residuo di
                       una cancellazione: l'etichetta resta attaccata al superstite
                       e nessuno se ne accorge finché non si guarda il database. */}
                   {group.exercises.length === 1 && (
                     <div style={{ color: 'var(--attenzione)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px', background: 'rgba(234,179,8,0.12)', border: '1px solid rgba(234,179,8,0.3)', borderRadius: '3px', padding: '2px 6px' }}>
-                      ⚠ DA SOLO
+                      <IconaTesto nome="attenzione" size={13} />DA SOLO
                     </div>
                   )}
                   <div style={{ flex: 1, height: '1px', background: `${accent}44` }} />
@@ -906,7 +907,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
                       {!readOnly && (
                         <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                           <button onPointerUp={e => { e.stopPropagation(); setEditExerciseModal({ id: ex.exerciseId, name: ex.name }); setEditExerciseName(ex.name) }}
-                            style={{ background: 'var(--sup-alta)', border: '1px solid var(--bordo)', borderRadius: '4px', minWidth: '38px', minHeight: '34px', padding: '4px 8px', color: 'var(--testo-medio)', fontSize: '15px', touchAction: 'manipulation' }}>✏️</button>
+                            style={{ background: 'var(--sup-alta)', border: '1px solid var(--bordo)', borderRadius: '4px', minWidth: '38px', minHeight: '34px', padding: '4px 8px', color: 'var(--testo-medio)', fontSize: '15px', touchAction: 'manipulation' }}><Icona nome="modifica" size={18} /></button>
                           {elencoGiorni({ giorni }).filter(d => d !== day).map(targetDay => {
                             // Il tasto premuto resta acceso finché il foglio
                             // di conferma è aperto: si vede quale si è toccato.
@@ -967,7 +968,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
               {!readOnly && isGroup && !isCollapsed && (
                 <button onClick={() => { setActiveGroup({ label: group.label, type: group.type }); setShowSearch(true) }}
                   style={{ width: '100%', borderRadius: '6px', padding: '9px', marginBottom: '4px', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '13px', fontWeight: '700', letterSpacing: '1.5px', background: isCircuit ? 'rgba(59,130,246,0.08)' : 'var(--acc-fondo)', border: `1px dashed ${isCircuit ? 'rgba(59,130,246,0.35)' : 'var(--acc-bordo)'}`, color: accent }}>
-                  {isCircuit ? '🔄' : '⚡'} + AGGIUNGI A {group.label.replace('SS-','').replace('CIR-','')}
+                  <IconaTesto nome={isCircuit ? 'circuito' : 'superserie'} size={15} />+ AGGIUNGI A {group.label.replace('SS-','').replace('CIR-','')}
                 </button>
               )}
             </div>
@@ -978,9 +979,9 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '7px', marginTop: '8px' }}>
             <button onClick={() => { setActiveGroup(null); setShowSearch(true) }} style={{ ...bigBtn, fontSize: '13px', padding: '11px 6px', letterSpacing: '0.5px' }}>+ ESERCIZIO</button>
             <button onClick={() => { setActiveGroup({ label: generateLabel('SS'), type: 'superset' }); setShowSearch(true) }}
-              style={{ ...bigBtn, fontSize: '13px', padding: '11px 6px', letterSpacing: '0.5px', background: 'var(--acc-fondo-forte)', border: '1px solid var(--acc-bordo)', color: 'var(--accento)' }}>⚡ SUPERSERIE</button>
+              style={{ ...bigBtn, fontSize: '13px', padding: '11px 6px', letterSpacing: '0.5px', background: 'var(--acc-fondo-forte)', border: '1px solid var(--acc-bordo)', color: 'var(--accento)' }}><IconaTesto nome="superserie" size={15} />SUPERSERIE</button>
             <button onClick={() => { setActiveGroup({ label: generateLabel('CIR'), type: 'circuit' }); setShowSearch(true) }}
-              style={{ ...bigBtn, fontSize: '13px', padding: '11px 6px', letterSpacing: '0.5px', background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.35)', color: 'var(--circuito)' }}>🔄 CIRCUITO</button>
+              style={{ ...bigBtn, fontSize: '13px', padding: '11px 6px', letterSpacing: '0.5px', background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.35)', color: 'var(--circuito)' }}><IconaTesto nome="circuito" size={15} />CIRCUITO</button>
           </div>
         )}
 
@@ -997,7 +998,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
             )}
             <button onClick={() => setMostraImport(true)}
               style={{ ...bigBtn, background: 'transparent', border: '1px solid var(--bordo-forte)', color: 'var(--testo-chiaro)', fontSize: '13px', letterSpacing: '1px', padding: '13px 6px' }}>
-              ⬆ IMPORTA DA CSV
+              <IconaTesto nome="carica" size={16} />IMPORTA DA CSV
             </button>
           </div>
         )}
@@ -1014,7 +1015,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--sup-alta)' }}>
             {activeGroup && (
               <div style={{ color: activeGroup.type === 'circuit' ? 'var(--circuito)' : 'var(--accento)', fontSize: '12px', fontFamily: 'Barlow Condensed, sans-serif', letterSpacing: '1px', marginBottom: '8px', fontWeight: '700' }}>
-                {activeGroup.type === 'circuit' ? '🔄 CIRCUITO' : '⚡ SUPERSERIE'} {activeGroup.label.replace('SS-','').replace('CIR-','')}
+                <IconaTesto nome={activeGroup.type === 'circuit' ? 'circuito' : 'superserie'} size={14} />{activeGroup.type === 'circuit' ? 'CIRCUITO' : 'SUPERSERIE'} {activeGroup.label.replace('SS-','').replace('CIR-','')}
               </div>
             )}
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -1065,7 +1066,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
                   )}
                 </button>
                 <button onClick={() => { setEditExerciseModal(ex); setEditExerciseName(ex.name) }}
-                  style={{ background: 'var(--sup-alta)', border: '1px solid var(--bordo)', borderRadius: '4px', padding: '10px 12px', color: 'var(--testo-medio)', fontSize: '14px', flexShrink: 0 }}>✏️</button>
+                  style={{ background: 'var(--sup-alta)', border: '1px solid var(--bordo)', borderRadius: '4px', padding: '10px 12px', color: 'var(--testo-medio)', fontSize: '14px', flexShrink: 0 }}><Icona nome="modifica" size={18} /></button>
               </div>
             ))}
           </div>
@@ -1123,7 +1124,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
               senzaNumeri="Si cancellano anche tutti i carichi che i clienti hanno registrato su questo esercizio, in questa scheda."
               nienteDaPerdere="Nessun cliente ha ancora registrato carichi su questo esercizio: non si perde niente." />
             <button onClick={executeRemoveExercise} disabled={perditeEx === undefined} style={{ opacity: perditeEx === undefined ? 0.4 : 1, width: '100%', background: 'rgba(239,68,68,0.9)', border: 'none', borderRadius: '4px', padding: '14px', color: '#fff', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '800', letterSpacing: '2px', marginBottom: '10px' }}>
-              🗑 SÌ, TOGLI DALLA SCHEDA
+              <IconaTesto nome="cestino" />SÌ, TOGLI DALLA SCHEDA
             </button>
             <button onClick={() => setDeleteExConfirm(null)} style={{ background: 'transparent', border: 'none', color: 'var(--testo-fioco)', width: '100%', padding: '8px', fontSize: '14px' }}>Annulla</button>
           </div>
@@ -1140,7 +1141,7 @@ export default function CycleForm({ navigate, goBack, goHome, params }) {
             {usoEsercizio !== null && usoEsercizio > 1 && (
               <div style={{ background: 'rgba(234,179,8,0.08)', border: '1px solid rgba(234,179,8,0.3)', borderRadius: '6px', padding: '10px 12px', marginBottom: '16px' }}>
                 <div style={{ color: 'var(--attenzione)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '1px', marginBottom: '3px' }}>
-                  ⚠ USATO IN {usoEsercizio} SCHEDE
+                  <IconaTesto nome="attenzione" size={15} />USATO IN {usoEsercizio} SCHEDE
                 </div>
                 <div style={{ color: 'var(--testo-medio)', fontSize: '13px', lineHeight: 1.4 }}>
                   Il catalogo esercizi è condiviso fra tutti i coach.

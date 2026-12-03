@@ -82,7 +82,7 @@ test.describe('telefono', () => {
   test('mettere in ordine: doppioni trovati e uniti', async ({ page }) => {
     const errori = await apri(page)
     await page.getByText('IMPOST.', { exact: true }).last().click()
-    await page.getByText('🧹 Mettere in ordine').click()
+    await page.getByRole('button', { name: /Mettere in ordine/ }).click()
     await expect(page.getByText('PERSONE ISCRITTE DUE VOLTE · 1')).toBeVisible()
     await expect(page.getByText('ESERCIZI DOPPI · 1')).toBeVisible()
     await page.getByRole('button', { name: 'UNISCI…' }).first().click()
@@ -144,7 +144,7 @@ test.describe('telefono', () => {
   test('il cruscotto: la settimana, le dieci prima, coach per coach', async ({ page }) => {
     const errori = await apri(page)
     await page.getByText('IMPOST.', { exact: true }).last().click()
-    await page.getByText('📊 Cruscotto').click()
+    await page.getByRole('button', { name: /Cruscotto/ }).click()
     await expect(page.getByText('QUESTA SETTIMANA · DA LUNEDÌ 23/11')).toBeVisible()
     await expect(page.getByText('97', { exact: true }).first()).toBeVisible()
     await expect(page.getByText('Questa settimana', { exact: true })).toBeVisible()
@@ -175,11 +175,11 @@ test.describe('telefono', () => {
   test('le copie di sicurezza: scaricare una copia di tutto', async ({ page }) => {
     const errori = await apri(page)
     await page.getByText('IMPOST.', { exact: true }).last().click()
-    await page.getByText('💾 Copie di sicurezza').click()
+    await page.getByRole('button', { name: /Copie di sicurezza/ }).click()
     await expect(page.getByText(/Ancora nessuna/)).toBeVisible()
     const [scaricata] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: '💾 SCARICA UNA COPIA DI TUTTO' }).click(),
+      page.getByRole('button', { name: 'SCARICA UNA COPIA DI TUTTO' }).click(),
     ])
     expect(scaricata.suggestedFilename()).toMatch(/^gymcoach-copia-2026-11-27-\d{4}\.json$/)
     const testo = await (await scaricata.createReadStream()).toArray().then(pezzi => Buffer.concat(pezzi).toString('utf8'))
@@ -283,10 +283,10 @@ test.describe('telefono', () => {
       stato: 'in_corso', risposta: null, aggiornata: null, anche_io: [], foto: null,
     }))
     await page.getByText('IMPOST.', { exact: true }).last().click()
-    await page.getByText('📮 Segnalazioni').click()
+    await page.getByRole('button', { name: /^Segnalazioni/ }).click()
     await page.getByRole('button', { name: /Il timer del circuito non suona/ }).click()
-    await page.getByRole('button', { name: '✋ ANCHE IO' }).click()
-    await expect(page.getByText('✋ Anche: tu')).toBeVisible()
+    await page.getByRole('button', { name: 'ANCHE IO' }).click()
+    await expect(page.getByText('Anche: tu')).toBeVisible()
     expect(await page.evaluate(() => window.__dbFinto.segnalazioni[0].anche_io)).toEqual(['c1'])
   })
 

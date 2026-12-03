@@ -55,7 +55,7 @@ describe('l\'ordine', () => {
 
   it('un tipo sconosciuto diventa «qualcosa non va»', () => {
     expect(tipoDi('boh').id).toBe('problema')
-    expect(tipoDi('idea').icona).toBe('💡')
+    expect(tipoDi('idea').icona).toBe('idea')
   })
 })
 

@@ -22,11 +22,11 @@ import { supabase } from '../supabaseClient'
 import { VERSIONE, descriviDispositivo, erroriRecenti } from './registroErrori'
 
 export const TIPI = [
-  { id: 'problema', icona: '🐞', nome: 'Qualcosa non va', domanda: 'Cosa è successo, e dove?',
+  { id: 'problema', icona: 'problema', nome: 'Qualcosa non va', domanda: 'Cosa è successo, e dove?',
     esempio: 'Es. «Nel turno delle 18 il + non salvava il peso di Rossi»' },
-  { id: 'idea', icona: '💡', nome: 'Un\'idea', domanda: 'Cosa ti piacerebbe avere?',
+  { id: 'idea', icona: 'idea', nome: 'Un\'idea', domanda: 'Cosa ti piacerebbe avere?',
     esempio: 'Es. «Vedere il peso massimo di ognuno nella seduta»' },
-  { id: 'modifica', icona: '✏️', nome: 'Da cambiare', domanda: 'Cosa cambieresti, e come?',
+  { id: 'modifica', icona: 'modifica', nome: 'Da cambiare', domanda: 'Cosa cambieresti, e come?',
     esempio: 'Es. «Il tasto DETTAGLI è troppo vicino al nome»' },
 ]
 export const tipoDi = id => TIPI.find(t => t.id === id) || TIPI[0]

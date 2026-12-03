@@ -31,7 +31,7 @@ import MenuPuntini from '../components/MenuPuntini'
 import Anello from '../components/Anello'
 import MiniLinea from '../components/MiniLinea'
 import NuovaDaFinita from '../components/NuovaDaFinita'
-import { Icona } from '../components/Icone'
+import { Icona, IconaTesto } from '../components/Icone'
 import { contaPesi, contaPersoneFatte, andamentoPersona } from '../lib/conteggio'
 
 
@@ -1028,15 +1028,15 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
       </div>
       <div style={{ color: 'var(--testo-debole)', fontSize: '13px', marginBottom: (group.type === 'superset' || group.type === 'circuit') ? '4px' : '16px' }}>
         {group.type === 'circuit'
-          ? <span style={{ color: 'var(--circuito)' }}>🔄 Circuito · {group.exercises[0]?.reps_c} giri</span>
+          ? <span style={{ color: 'var(--circuito)' }}><IconaTesto nome="circuito" size={14} />Circuito · {group.exercises[0]?.reps_c} giri</span>
           : <span>Settimana {week} · {repsPerSettimana(group.exercises[0], week, totale, passo)}</span>
         }
       </div>
       {group.type === 'superset' && (
-        <div style={{ color: 'var(--accento)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '16px' }}>⚡ SUPERSERIE</div>
+        <div style={{ color: 'var(--accento)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '16px' }}><IconaTesto nome="superserie" size={14} />SUPERSERIE</div>
       )}
       {group.type === 'circuit' && (
-        <div style={{ color: 'var(--circuito)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '16px' }}>🔄 CIRCUITO — inserisci i carichi usati</div>
+        <div style={{ color: 'var(--circuito)', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', marginBottom: '16px' }}><IconaTesto nome="circuito" size={14} />CIRCUITO — inserisci i carichi usati</div>
       )}
 
       {group.exercises.map(ex => {

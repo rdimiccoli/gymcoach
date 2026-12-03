@@ -1,3 +1,5 @@
+import { IconaTesto } from './Icone'
+
 /**
  * Il banner rosso che precede ogni cancellazione.
  *
@@ -22,7 +24,7 @@ export default function AvvisoRosso({ perdite, senzaNumeri, nienteDaPerdere }) {
   }
   return (
     <div style={riquadro} role="alert">
-      <div style={titolo}>⚠ ATTENZIONE</div>
+      <div style={titolo}><IconaTesto nome="attenzione" />ATTENZIONE</div>
       {perdite === undefined && <div style={testo}>Controllo cosa si perde…</div>}
       {perdite === null && <div style={testo}>{senzaNumeri}</div>}
       {Array.isArray(perdite) && (<>

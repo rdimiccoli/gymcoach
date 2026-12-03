@@ -16,6 +16,7 @@ import { MISURE, leggiTesto, scegliTesto } from '../lib/testo'
 import { VERSIONE } from '../lib/registroErrori'
 import { contaNovita, etichettaNovita } from '../lib/segnalazioni'
 import { preparaCopia, elencoCopie, scaricaCopiaSalvata, consegnaFile, nomeCopia, quantoTempoFa, peso, serveCopia, GIORNI_TRA_COPIE } from '../lib/copie'
+import { Icona, IconaTesto } from '../components/Icone'
 
 export default function Settings({ navigate, goHome, session, coach, coaches = [], cambiaCoach, aggiornaCoach, ricaricaProfili, apriNovita }) {
   const [stats, setStats] = useState({ turns: 0, clients: 0 })
@@ -359,7 +360,7 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
           <>
             <div style={fieldLabel}>UNA TUA FOTO</div>
             <label style={{ ...bigBtn, display: 'block', textAlign: 'center', opacity: salvoFoto ? 0.5 : 1, marginBottom: '10px' }}>
-              {salvoFoto ? 'CARICO...' : coach.foto ? '📷 CAMBIA LA FOTO' : '📷 SCEGLI UNA FOTO'}
+              {salvoFoto ? 'CARICO...' : <><IconaTesto nome="foto" />{coach.foto ? 'CAMBIA LA FOTO' : 'SCEGLI UNA FOTO'}</>}
               <input type="file" accept="image/*" disabled={salvoFoto}
                 onChange={e => { scegliFoto(e.target.files?.[0]); e.target.value = '' }}
                 style={{ display: 'none' }} />
@@ -372,7 +373,7 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
                 </div>
                 <button onClick={async () => { await rimuoviFoto(); setConfermaTogliFoto(false) }} disabled={salvoFoto}
                   style={{ ...bigBtn, background: 'rgba(239,68,68,0.9)', marginBottom: '8px', opacity: salvoFoto ? 0.5 : 1 }}>
-                  {salvoFoto ? 'TOLGO...' : '🗑 SÌ, TOGLI LA FOTO'}
+                  {salvoFoto ? 'TOLGO...' : <><IconaTesto nome="cestino" />SÌ, TOGLI LA FOTO</>}
                 </button>
                 <button onClick={() => setConfermaTogliFoto(false)} disabled={salvoFoto}
                   style={{ background: 'transparent', border: 'none', color: 'var(--testo-fioco)', width: '100%', padding: '8px', fontSize: '14px', cursor: 'pointer' }}>
@@ -634,7 +635,7 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
           </div>
 
           <button onClick={scaricaTutto} disabled={preparoCopia} style={{ ...bigBtn, marginTop: '14px', minHeight: '52px', fontSize: '15px', opacity: preparoCopia ? 0.6 : 1 }}>
-            {preparoCopia ? 'PREPARO LA COPIA…' : '💾 SCARICA UNA COPIA DI TUTTO'}
+            {preparoCopia ? 'PREPARO LA COPIA…' : <><IconaTesto nome="scarica" />SCARICA UNA COPIA DI TUTTO</>}
           </button>
           <div style={{ color: 'var(--testo-medio)', fontSize: '13px', lineHeight: 1.45, marginTop: '8px' }}>
             La salva su questo telefono o computer (su iPad: «Salva su File»). Tienine
@@ -682,7 +683,7 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
       <div style={scroll}>
         {pwdSuccess ? (
           <div style={{ textAlign: 'center', paddingTop: '40px' }}>
-            <div style={{ fontSize: '40px', marginBottom: '12px' }}>✅</div>
+            <div aria-hidden="true" style={{ width: '72px', height: '72px', borderRadius: '50%', margin: '0 auto 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(34,197,94,0.14)', border: '1px solid rgba(34,197,94,0.5)', color: 'var(--ok)' }}><Icona nome="spunta" size={40} spessore={2.6} /></div>
             <div style={{ color: 'var(--ok)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px', fontWeight: '700', letterSpacing: '1px' }}>PASSWORD AGGIORNATA!</div>
           </div>
         ) : (
@@ -781,10 +782,10 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
         )}
         <Riga etichetta="Aggiungi coach" onClick={() => setView('addCoach')} />
         {cruscottoAttivo && (
-          <Riga etichetta="📊 Cruscotto" valore="Settimana per settimana" onClick={() => navigate('cruscotto')} />
+          <Riga icona="cruscotto" etichetta="Cruscotto" valore="Settimana per settimana" onClick={() => navigate('cruscotto')} />
         )}
-        <Riga etichetta="🧹 Mettere in ordine" onClick={() => navigate('pulizia')} />
-        <Riga etichetta="💾 Copie di sicurezza" onClick={apriCopie} />
+        <Riga icona="ordine" etichetta="Mettere in ordine" onClick={() => navigate('pulizia')} />
+        <Riga icona="copie" etichetta="Copie di sicurezza" onClick={apriCopie} />
         {coaches.filter(c => c.id !== coach.id && c.nascosto !== true).length > 0 && (
           <Riga etichetta="Archivia coach"
             onClick={() => { setDaArchiviare(null); setView('archivia') }} />
@@ -842,12 +843,12 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
 
         <div style={titoloSezione}>L&apos;APP</div>
         {segnalazioniAttive && (
-          <Riga etichetta="📮 Segnalazioni"
+          <Riga icona="segnalazioni" etichetta="Segnalazioni"
             valore={etichettaNovita(novitaSegnalazioni) || 'Cosa non va, idee'}
             onClick={() => navigate('segnalazioni')} />
         )}
         {apriNovita && (
-          <Riga etichetta="🆕 Cosa c'è di nuovo" valore={NOVITA[0]?.data} onClick={apriNovita} />
+          <Riga icona="novita" etichetta="Cosa c'è di nuovo" valore={NOVITA[0]?.data} onClick={apriNovita} />
         )}
         {/* Quale versione gira qui: se un iPad è rimasto indietro si vede. */}
         <div style={{ color: 'var(--testo-fioco)', fontSize: '12px', margin: '2px 2px 0' }}>
@@ -869,9 +870,10 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
 }
 
 /** Una riga delle impostazioni: cosa è, com'è messa adesso, e si apre. */
-function Riga({ etichetta, valore, onClick }) {
+function Riga({ etichetta, valore, onClick, icona = null }) {
   return (
     <button type="button" onClick={onClick} style={riga}>
+      {icona && <Icona nome={icona} size={21} style={{ color: 'var(--accento)' }} />}
       <span style={{ ...etichettaRiga, flex: 1, minWidth: 0 }}>{etichetta}</span>
       {valore && (
         <span style={{

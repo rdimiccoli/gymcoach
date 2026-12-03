@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { tipoDi, STATI, ORDINE_STATI, RISPOSTA_MASSIMA, leggiDaRispondere, rispondi, indirizzoFotoSegnalazione } from '../lib/segnalazioni'
 import { comePulsante } from '../lib/stile'
 import Stato, { COLORE_STATO } from '../components/StatoSegnalazione'
+import { Icona, IconaTesto } from '../components/Icone'
 
 /**
  * RISPONDI — la pagina del pulsante nell'email di una segnalazione.
@@ -47,7 +48,7 @@ export default function RispondiSegnalazione({ parametri, onFine }) {
   return (
     <div style={pagina}>
       <div style={testata}>
-        <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '22px', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>📮 RISPONDI A UNA SEGNALAZIONE</div>
+        <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '22px', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}><IconaTesto nome="segnalazioni" size={22} />RISPONDI A UNA SEGNALAZIONE</div>
       </div>
       <div style={scorrimento}>
         {s === undefined && <div style={nota}>Carico la segnalazione…</div>}
@@ -62,7 +63,7 @@ export default function RispondiSegnalazione({ parametri, onFine }) {
 
         {s && esito === 'salvato' && (
           <div style={{ textAlign: 'center', paddingTop: '28px' }}>
-            <div aria-hidden="true" style={{ fontSize: '48px' }}>✅</div>
+            <div aria-hidden="true" style={{ width: '72px', height: '72px', borderRadius: '50%', margin: '0 auto 0px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(34,197,94,0.14)', border: '1px solid rgba(34,197,94,0.5)', color: 'var(--ok)' }}><Icona nome="spunta" size={40} spessore={2.6} /></div>
             <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '26px', fontWeight: '900', color: '#fff', marginTop: '8px' }}>SALVATO</div>
             <p style={{ ...nota, fontSize: '16px', maxWidth: '340px', margin: '10px auto 0' }}>
               {s.coach || 'Chi l\'ha scritta'} vede «{STATI[s.stato]?.nome}»{s.risposta ? ' e la tua risposta' : ''} nell'app, in Home e in Segnalazioni.
@@ -74,13 +75,13 @@ export default function RispondiSegnalazione({ parametri, onFine }) {
 
         {s && esito !== 'salvato' && (<>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span aria-hidden="true" style={{ fontSize: '22px' }}>{tipo.icona}</span>
+            <Icona nome={tipo.icona} size={24} style={{ color: 'var(--testo-forte)' }} />
             <span style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff' }}>{tipo.nome.toUpperCase()}</span>
             <Stato stato={s.stato} />
           </div>
           <div style={{ color: 'var(--testo-medio)', fontSize: '13px', margin: '4px 0 10px' }}>
             Da {s.coach || '?'} · {new Date(s.creata).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
-            {s.anche_io > 0 && ` · ✋ anche ${s.anche_io === 1 ? 'un altro coach' : `altri ${s.anche_io}`}`}
+            {s.anche_io > 0 && ` · anche ${s.anche_io === 1 ? 'un altro coach' : `altri ${s.anche_io}`}`}
           </div>
           <div style={{ color: '#fff', fontSize: '17px', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{s.testo}</div>
           {foto && (

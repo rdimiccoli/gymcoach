@@ -35,6 +35,7 @@ import Segnalazioni from './pages/Segnalazioni'
 import RispondiSegnalazione from './pages/RispondiSegnalazione'
 import { parametriRisposta } from './lib/segnalazioni'
 import { supabase } from './supabaseClient'
+import { Icona } from './components/Icone'
 
 // Da app installata non c'è nessuna pagina precedente a cui tornare: la
 // cronologia ha solo la voce di caricamento più la nostra sentinella.
@@ -469,7 +470,7 @@ export default function App() {
       {showExitModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
           <div style={{ background: '#1a1a1a', border: '1px solid var(--bordo)', borderRadius: '12px', padding: '28px 24px', width: '100%', maxWidth: '320px', textAlign: 'center' }}>
-            <div style={{ fontSize: '32px', marginBottom: '12px' }}>👋</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px', color: 'var(--accento)' }}><Icona nome="esci" size={34} /></div>
             <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginBottom: '8px' }}>USCIRE DA GYMCOACH?</div>
             <div style={{ color: 'var(--testo-debole)', fontSize: '14px', marginBottom: '24px' }}>
               {puoUscire()

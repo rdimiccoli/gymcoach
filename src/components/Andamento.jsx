@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { numero } from '../lib/progressi'
+import { IconaTesto } from './Icone'
 
 /**
  * Andamento di un carico nel tempo.
@@ -76,7 +77,7 @@ export default function Andamento({ punti, altezza = 112 }) {
         <span style={{ color: 'var(--testo-medio)', fontSize: '13px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {i === null ? 'ultimo · ' : ''}{p.dettaglio || p.etichetta}
         </span>
-        {p.record && <span style={{ color: 'var(--attenzione)', fontSize: '12px', fontWeight: '800', fontFamily: 'Barlow Condensed, sans-serif', letterSpacing: '0.5px', flexShrink: 0 }}>🏆 RECORD</span>}
+        {p.record && <span style={{ color: 'var(--attenzione)', fontSize: '12px', fontWeight: '800', fontFamily: 'Barlow Condensed, sans-serif', letterSpacing: '0.5px', flexShrink: 0 }}><IconaTesto nome="record" size={14} />RECORD</span>}
       </div>
       <svg
         viewBox={`0 0 ${L} ${A}`} width="100%" height={A}

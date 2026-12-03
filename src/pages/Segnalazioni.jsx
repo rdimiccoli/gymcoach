@@ -11,6 +11,7 @@ import { ScheletroElenco } from '../components/Scheletro'
 import Stato from '../components/StatoSegnalazione'
 import TopBar from '../components/TopBar'
 import BottomNav from '../components/BottomNav'
+import { Icona, IconaTesto } from '../components/Icone'
 
 /**
  * SEGNALAZIONI — da IMPOSTAZIONI e dal fondo della Home.
@@ -102,7 +103,7 @@ export default function Segnalazioni({ navigate, goBack, goHome, coach, coaches 
                   background: acceso ? 'var(--acc-riempimento)' : 'var(--sup)',
                   border: `1px solid ${acceso ? 'var(--accento)' : 'var(--sup-alta)'}`,
                 }}>
-                  <span aria-hidden="true" style={{ fontSize: '28px', lineHeight: 1 }}>{t.icona}</span>
+                  <Icona nome={t.icona} size={28} style={{ color: acceso ? 'var(--accento)' : 'var(--testo-forte)' }} />
                   <span style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '20px', fontWeight: '800', letterSpacing: '0.5px', color: acceso ? 'var(--accento)' : '#fff' }}>
                     {t.nome.toUpperCase()}
                   </span>
@@ -120,14 +121,14 @@ export default function Segnalazioni({ navigate, goBack, goHome, coach, coaches 
               onChange={e => setTesto(e.target.value)} placeholder={scelto.esempio}
               style={campo} />
             <div style={{ ...nota, display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-              <span aria-hidden="true" style={{ fontSize: '18px' }}>🎤</span>
+              <Icona nome="microfono" size={19} style={{ color: 'var(--testo-chiaro)', marginTop: '1px' }} />
               <span>Non hai voglia di scrivere? Tocca il <strong>microfono della tastiera</strong> e parla: il testo si scrive da solo.</span>
             </div>
 
             <div style={{ ...titolo, marginTop: '20px' }}>UNA FOTO DELLO SCHERMO (SE SERVE)</div>
             {!anteprima && (
               <label style={pulsanteFoto}>
-                📷 AGGIUNGI UNA FOTO
+                <IconaTesto nome="foto" size={20} />AGGIUNGI UNA FOTO
                 <input type="file" accept="image/*" style={{ display: 'none' }}
                   onChange={e => { scegliFoto(e.target.files?.[0]); e.target.value = '' }} />
               </label>
@@ -159,7 +160,7 @@ export default function Segnalazioni({ navigate, goBack, goHome, coach, coaches 
     <div style={pagina}>
       <TopBar title="SEGNALAZIONI" onBack={() => setVista('elenco')} />
       <div style={{ ...scorrimento, textAlign: 'center', paddingTop: '48px' }}>
-        <div aria-hidden="true" style={{ fontSize: '52px' }}>📮</div>
+        <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', color: 'var(--accento)' }}><Icona nome="segnalazioni" size={56} spessore={1.6} /></div>
         <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '28px', fontWeight: '900', color: '#fff', letterSpacing: '1px', marginTop: '10px' }}>
           INVIATA, GRAZIE!
         </div>
@@ -224,8 +225,8 @@ function Scheda({ s, evidenziata, coachId, onApri }) {
   const quanti = (s.anche_io || []).length
   const ioAnche = (s.anche_io || []).includes(coachId)
   const anche = !quanti ? '' : ioAnche
-    ? (quanti === 1 ? '✋ anche tu' : `✋ anche tu e altri ${quanti - 1}`)
-    : (quanti === 1 ? '✋ anche un altro coach' : `✋ anche altri ${quanti}`)
+    ? (quanti === 1 ? 'anche tu' : `anche tu e altri ${quanti - 1}`)
+    : (quanti === 1 ? 'anche un altro coach' : `anche altri ${quanti}`)
   return (
     <button type="button" onClick={onApri} style={{
       ...comePulsante, display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
@@ -233,7 +234,7 @@ function Scheda({ s, evidenziata, coachId, onApri }) {
       borderRadius: '8px', padding: '12px 14px', marginBottom: '8px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-        <span aria-hidden="true" style={{ fontSize: '18px' }}>{tipo.icona}</span>
+        <Icona nome={tipo.icona} size={19} style={{ color: 'var(--testo-forte)' }} />
         <span style={{ color: 'var(--testo-medio)', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
           {tipo.nome.toUpperCase()} · {mia ? 'TU' : (s.coach || '?').toUpperCase()} · {quandoCorto(s.creata).toUpperCase()}
         </span>
@@ -250,9 +251,9 @@ function Scheda({ s, evidenziata, coachId, onApri }) {
       )}
       {(quanti > 0 || s.foto) && (
         <div style={{ color: 'var(--testo-medio)', fontSize: '13px', marginTop: '6px' }}>
-          {anche}
+          {anche && <><IconaTesto nome="ancheIo" size={16} />{anche}</>}
           {quanti > 0 && s.foto && ' · '}
-          {s.foto && '📷 con foto'}
+          {s.foto && <><IconaTesto nome="foto" size={16} />con foto</>}
         </div>
       )}
     </button>
@@ -281,7 +282,7 @@ function Foglio({ s, coach, nomeDi, onChiudi, onCambia }) {
     <div style={velo} onClick={onChiudi}>
       <div role="dialog" aria-label="Segnalazione" style={foglio} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-          <span aria-hidden="true" style={{ fontSize: '22px' }}>{tipo.icona}</span>
+          <Icona nome={tipo.icona} size={24} style={{ color: 'var(--testo-forte)' }} />
           <span style={{ ...titoloFoglio, marginBottom: 0 }}>{tipo.nome.toUpperCase()}</span>
           <Stato stato={s.stato} />
         </div>
@@ -303,13 +304,13 @@ function Foglio({ s, coach, nomeDi, onChiudi, onCambia }) {
 
         {anche.length > 0 && (
           <div style={{ ...nota, marginTop: '12px' }}>
-            ✋ Anche: {anche.map(id => (id === coach?.id ? 'tu' : nomeDi(id) || 'un coach')).join(', ')}
+            <IconaTesto nome="ancheIo" size={17} />Anche: {anche.map(id => (id === coach?.id ? 'tu' : nomeDi(id) || 'un coach')).join(', ')}
           </div>
         )}
         {!mia && coach?.id && aperta(s) && (
           <button type="button" onClick={cambiaVoto} disabled={voto} aria-pressed={ioAnche}
             style={{ ...secondario, marginTop: '12px', opacity: voto ? 0.5 : 1, ...(ioAnche && { borderColor: 'var(--accento)', color: 'var(--accento)' }) }}>
-            {ioAnche ? '✋ ANCHE IO ✓ · TOCCA PER TOGLIERLO' : '✋ ANCHE IO'}
+            <IconaTesto nome="ancheIo" size={19} />{ioAnche ? 'ANCHE IO ✓ · TOCCA PER TOGLIERLO' : 'ANCHE IO'}
           </button>
         )}
 

@@ -5,6 +5,7 @@ import { run, notifyOk } from '../lib/notify'
 import { eserciziDaCsv } from '../lib/csv'
 import { GIORNI_MAX } from '../lib/giorni'
 import { capacita } from '../lib/capacita'
+import { IconaTesto } from './Icone'
 
 /**
  * Importa una scheda incollando il CSV esportato dal database.
@@ -119,7 +120,7 @@ export default function ImportaCsv({ cycleId, esistentiPerGiorno, onFatto, onClo
         {problemi.length > 0 && (
           <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '6px', padding: '10px 12px', marginTop: '12px' }}>
             <div style={{ color: '#fca5a5', fontSize: '13px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', letterSpacing: '1px', marginBottom: '5px' }}>
-              ⚠ {problemi.length} {problemi.length === 1 ? 'RIGA SCARTATA' : 'RIGHE SCARTATE'}
+              <IconaTesto nome="attenzione" />{problemi.length} {problemi.length === 1 ? 'RIGA SCARTATA' : 'RIGHE SCARTATE'}
             </div>
             {problemi.slice(0, 5).map((p, i) => (
               <div key={i} style={{ color: 'var(--testo-medio)', fontSize: '13px', lineHeight: 1.4 }}>{p}</div>
