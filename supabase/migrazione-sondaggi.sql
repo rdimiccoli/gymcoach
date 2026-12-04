@@ -65,6 +65,9 @@ create or replace view sondaggi_risultati with (security_invoker = true) as
   group by s.id
   order by s.creato desc;
 
+-- Supabase dà a ogni vista nuova tutti i permessi, anche a chi non è
+-- entrato: qui basta leggere, e solo da dentro l'app.
+revoke all on sondaggi_risultati from anon, authenticated;
 grant select on sondaggi_risultati to authenticated;
 
 
