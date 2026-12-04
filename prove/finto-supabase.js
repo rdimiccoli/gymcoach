@@ -45,6 +45,7 @@ const db = {
   cycle_exercises: [], client_loads: [], client_notes: [], cycle_clients: [], client_visits: [], giorni_persona: [],
   errori_app: [],
   segnalazioni: [],
+  sondaggi: [], sondaggi_risposte: [],
   ultimi_allenamenti: [
     { client_id: 'p1', ultimo: '2026-11-25T18:00:00Z', pesi: 17 },
     { client_id: 'p2', ultimo: '2026-10-28T18:00:00Z', pesi: 1 },
@@ -239,6 +240,7 @@ export const supabase = {
 if (typeof window !== 'undefined') {
   window.__dbFinto = db
   try { db.segnalazioni.push(...JSON.parse(localStorage.getItem('gymcoach.prove.segnalazioni') || '[]')) } catch { /* niente */ }
+  try { db.sondaggi = JSON.parse(localStorage.getItem('gymcoach.prove.sondaggi') || '[]') } catch { /* niente */ }
 }
 
 // Per le prove con il collegamento vero (rete.spec.js): gli stessi dati,

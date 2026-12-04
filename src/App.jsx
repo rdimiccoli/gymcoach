@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { conPassaggio } from './lib/passaggio'
+import Sondaggio from './components/Sondaggio'
+import { domandaPer, rispondi } from './lib/sondaggioDb'
 import Login from './pages/Login'
 import Home from './pages/Home'
 import TurnDetail from './pages/TurnDetail'
@@ -21,7 +23,7 @@ import { capacita } from './lib/capacita'
 import ScegliCoach, { ConfermaCambio } from './components/ScegliCoach'
 import Notifier from './components/Notifier'
 import IndicatoreCoda from './components/IndicatoreCoda'
-import { run } from './lib/notify'
+import { run, notifyOk } from './lib/notify'
 import { coachScelto, scegliCoach, decidiCoach } from './lib/coachAttivo'
 // Caricati solo quando servono davvero: il blocco biometrico riguarda chi
 // l'ha attivato, e finiva nel pacchetto di tutti.
@@ -291,6 +293,23 @@ export default function App() {
     setNovita(null)
   }
 
+  // ── La domanda di Ruggiero ai coach (vedi sondaggio.js) ──────────────────
+  // «TI PIACCIONO LE NUOVE MODIFICHE?»: la accende lui dal database. Si
+  // guarda ogni volta che si torna in Home, così non compare mai in mezzo a
+  // una seduta, e mai sopra il tutorial delle novità (vedi sotto).
+  // { id, domanda, segnala }: `segnala` dice se c'è SEGNALA (servono le segnalazioni).
+  const [domanda, setDomanda] = useState(null)
+  useEffect(() => {
+    if (!session?.user?.id || !coachId || paginaAttuale !== 'home') return
+    let vivo = true
+    capacita().then(async c => {
+      if (!c.sondaggi) return
+      const d = await domandaPer({ id: coachId })
+      if (vivo) setDomanda(d ? { ...d, segnala: c.segnalazioni } : null)
+    })
+    return () => { vivo = false }
+  }, [session?.user?.id, coachId, paginaAttuale])
+
   // Ogni cambio di pagina passa da conPassaggio: avanti entra da destra,
   // indietro da sinistra, il menu in basso dissolve (vedi passaggio.js).
   const navigate = (page, params = {}, verso = 'avanti') => conPassaggio(verso, () => setStack(prev => [...prev, { page, params }]))
@@ -440,6 +459,15 @@ export default function App() {
       <Page key={stack.length} {...props} />
       {novita?.schede.length > 0 && (
         <NovitaApp schede={novita.schede} nome={coach.name} aggiornata={novita.aggiornata} onChiudi={chiudiNovita} apertaRef={novitaAperta} />
+      )}
+      {domanda && !(novita?.schede.length > 0) && current.page === 'home' && !cambioAperto && (
+        <Sondaggio domanda={domanda.domanda} nome={coach.name} segnalazioni={domanda.segnala}
+          onRisposta={risposta => {
+            setDomanda(null)
+            rispondi(domanda, coach, risposta)
+            if (risposta === 'segnala') navigate('segnalazioni', { scrivi: true, tipo: 'modifica' })
+            else notifyOk(risposta === 'si' ? 'Grazie! Ruggiero sarà contento.' : 'Grazie della sincerità. Se ti va, spiega cosa non va in SEGNALAZIONI.')
+          }} />
       )}
       <Notifier />
       <IndicatoreCoda />

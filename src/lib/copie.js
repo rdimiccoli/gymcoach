@@ -54,6 +54,8 @@ export const TABELLE = [
   // Le colonne una per una: il codice del pulsante RISPONDI non si legge.
   { nome: 'segnalazioni', ordine: ['id'],
     colonne: 'id, creata, tipo, testo, coach_id, coach, versione, dispositivo, errori, foto, stato, risposta, aggiornata, anche_io' },
+  { nome: 'sondaggi', ordine: ['id'] },
+  { nome: 'sondaggi_risposte', ordine: ['id'] },
 ]
 
 // Le tabelle che possono mancare in un database più vecchio: si saltano.

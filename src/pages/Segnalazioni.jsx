@@ -23,8 +23,10 @@ import { Icona, IconaTesto } from '../components/Icone'
  * dal suo pulsante RISPONDI (vedi RispondiSegnalazione.jsx).
  */
 
-export default function Segnalazioni({ navigate, goBack, goHome, coach, coaches = [] }) {
-  const [vista, setVista] = useState('elenco') // 'elenco' | 'scrivi' | 'grazie'
+// `params.scrivi`: si apre già su «scrivi», con `params.tipo` scelto. Ci
+// arriva il pulsante SEGNALA della domanda di Ruggiero (vedi Sondaggio.jsx).
+export default function Segnalazioni({ navigate, goBack, goHome, coach, coaches = [], params = {} }) {
+  const [vista, setVista] = useState(params.scrivi ? 'scrivi' : 'elenco') // 'elenco' | 'scrivi' | 'grazie'
   const [righe, setRighe] = useState(null)
   const [problema, setProblema] = useState(false)
   const [chiuseAperte, setChiuseAperte] = useState(false)
@@ -34,7 +36,7 @@ export default function Segnalazioni({ navigate, goBack, goHome, coach, coaches 
 
   // ── scrivere ──
   const bozza = useRef(leggiBozza())
-  const [tipo, setTipo] = useState(bozza.current?.tipo || null)
+  const [tipo, setTipo] = useState((params.scrivi && params.tipo) || bozza.current?.tipo || null)
   const [testo, setTesto] = useState(bozza.current?.testo || '')
   const [foto, setFoto] = useState(null)        // il file scelto
   const [anteprima, setAnteprima] = useState(null)

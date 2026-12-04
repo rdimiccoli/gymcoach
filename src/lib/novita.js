@@ -43,6 +43,14 @@ export const NOVITA = [
         testo: 'Nella colonna a sinistra ogni esercizio ha il suo numero, le ripetizioni della settimana e una barretta che si riempie man mano che le persone finiscono. Diventa verde, con la spunta, quando hanno finito tutti.',
         dove: ['APRI UN TURNO', 'LA COLONNA A SINISTRA'],
       },
+      {
+        icona: '🙋',
+        titolo: 'OGNI TANTO, UNA DOMANDA DA ROGER',
+        testo: 'Dopo un aggiornamento, in Home può comparire «TI PIACCIONO LE NUOVE MODIFICHE?». Un tocco: SÌ, NO, oppure SEGNALA per scrivergli cosa cambieresti.',
+        dove: ['HOME'],
+        nota: 'Compare una volta sola, e mai in mezzo a una seduta.',
+        serve: 'sondaggi',
+      },
     ],
   },
   {

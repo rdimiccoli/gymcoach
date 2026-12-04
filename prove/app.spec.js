@@ -124,6 +124,38 @@ test.describe('telefono', () => {
     expect(errori).toEqual([])
   })
 
+  test('la domanda di Ruggiero: si risponde con un tocco, e non torna', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('gymcoach.prove.sondaggi', JSON.stringify([
+      { id: 'q1', domanda: 'TI PIACCIONO LE NUOVE MODIFICHE?', attivo: true, creato: '2026-11-27T08:00:00Z' },
+    ])))
+    const errori = await apri(page)
+    const domanda = page.getByRole('dialog', { name: 'TI PIACCIONO LE NUOVE MODIFICHE?' })
+    await expect(domanda).toBeVisible()
+    await domanda.getByRole('button', { name: 'SÌ' }).click()
+    await expect(domanda).toHaveCount(0)
+    await expect(page.getByText('Grazie! Ruggiero sarà contento.')).toBeVisible()
+    expect(await page.evaluate(() => window.__dbFinto.sondaggi_risposte))
+      .toEqual([expect.objectContaining({ sondaggio_id: 'q1', coach_id: 'c1', coach: 'Sandro', risposta: 'si' })])
+    // Tornando in Home non si ripresenta.
+    await page.getByText('IMPOST.', { exact: true }).last().click()
+    await page.getByText('HOME', { exact: true }).last().click()
+    await expect(page.getByText('ORA IN CORSO')).toBeVisible()
+    await expect(domanda).toHaveCount(0)
+    expect(errori).toEqual([])
+  })
+
+  test('la domanda di Ruggiero: SEGNALA apre la segnalazione già pronta', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('gymcoach.prove.sondaggi', JSON.stringify([
+      { id: 'q2', domanda: 'TI PIACCIONO LE NUOVE MODIFICHE?', attivo: true, creato: '2026-11-27T08:00:00Z' },
+    ])))
+    const errori = await apri(page)
+    await page.getByRole('dialog', { name: 'TI PIACCIONO LE NUOVE MODIFICHE?' }).getByRole('button', { name: 'SEGNALA' }).click()
+    await expect(page.getByRole('radio', { name: /DA CAMBIARE/ })).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByLabel('COSA CAMBIERESTI, E COME?')).toBeVisible()
+    expect(await page.evaluate(() => window.__dbFinto.sondaggi_risposte[0].risposta)).toBe('segnala')
+    expect(errori).toEqual([])
+  })
+
   test('nuova scheda da quella finita: con un tocco, dalla Home', async ({ page }) => {
     const errori = await apri(page)
     await page.getByRole('button', { name: 'NUOVA SCHEDA DA QUESTA' }).click()
