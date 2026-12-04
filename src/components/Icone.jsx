@@ -133,6 +133,7 @@ const ICONE = {
   indietro: <path d="M15 18l-6-6 6-6" />,
   su: <path d="M12 19V5M6 11l6-6 6 6" />,
   giu: <path d="M12 5v14M6 13l6 6 6-6" />,
+  apri: <path d="M6 9l6 6 6-6" />,
   piu: <path d="M12 5v14M5 12h14" />,
   foto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   microfono: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>,

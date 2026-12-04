@@ -27,6 +27,25 @@
 
 export const NOVITA = [
   {
+    id: '2026-12-04',
+    data: '4 dicembre',
+    schede: [
+      {
+        icona: '📱',
+        titolo: 'SUL TELEFONO, GLI ESERCIZI IN ELENCO',
+        testo: 'Niente più fila che scorre di lato: in cima c\'è un pulsante grande con l\'esercizio di adesso. Le frecce ‹ › passano a quello prima e a quello dopo; toccando il pulsante si apre l\'elenco di tutti gli esercizi del giorno, con chi ha già finito.',
+        dove: ['APRI UN TURNO', 'IL PULSANTE DELL\'ESERCIZIO'],
+        nota: 'I puntini sotto il pulsante sono gli esercizi del giorno: diventano verdi quando hanno finito tutti.',
+      },
+      {
+        icona: '📋',
+        titolo: 'SULL\'iPad L\'ELENCO DICE DI PIÙ',
+        testo: 'Nella colonna a sinistra ogni esercizio ha il suo numero, le ripetizioni della settimana e una barretta che si riempie man mano che le persone finiscono. Diventa verde, con la spunta, quando hanno finito tutti.',
+        dove: ['APRI UN TURNO', 'LA COLONNA A SINISTRA'],
+      },
+    ],
+  },
+  {
     id: '2026-12-03-3',
     data: '3 dicembre',
     schede: [

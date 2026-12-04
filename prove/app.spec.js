@@ -47,7 +47,8 @@ test.describe('telefono', () => {
     await expect(page.getByText(/settimana 10, extra/)).toBeVisible()
     // L'anello in cima: 3 persone per 4 esercizi del giorno 1, nessuno segnato.
     await expect(page.getByRole('img', { name: '0 pesi segnati su 12' })).toBeVisible()
-    await page.getByRole('tab', { name: /^Squat$/ }).click()
+    // Sul telefono l'esercizio aperto sta nel pulsante grande: il primo è lo squat.
+    await expect(page.getByRole('button', { name: /^Esercizio 1 di 3: Squat\./ })).toBeVisible()
     // PREC. si tocca: 52,5 diventa il peso di oggi
     await page.getByRole('button', { name: /Rifai il peso della volta prima: 4x8, 52.5/ }).click()
     await expect(page.getByRole('button', { name: /^Peso di oggi: 52.5 chili/ })).toBeVisible()
@@ -94,7 +95,9 @@ test.describe('telefono', () => {
   test('la casella vuota mostra il trattino, e + parte dalla volta prima', async ({ page }) => {
     const errori = await apri(page)
     await page.getByText('13:30').first().click()
-    await page.getByRole('tab', { name: /^Panca piana$/ }).click()
+    // La freccia › porta all'esercizio dopo.
+    await page.getByRole('button', { name: 'Esercizio dopo: Panca piana' }).click()
+    await expect(page.getByRole('button', { name: /^Esercizio 2 di 3: Panca piana\./ })).toBeVisible()
     // Il peso proposto («35?») è stato tolto il 3/12/2026.
     await expect(page.getByText(/PROPOSTA/)).toHaveCount(0)
     await expect(page.getByText('—').first()).toBeVisible()
@@ -102,6 +105,22 @@ test.describe('telefono', () => {
     await page.getByRole('button', { name: 'Più 2,5 chili' }).first().click()
     await expect.poll(() => page.evaluate(() =>
       window.__dbFinto.client_loads.find(l => l.client_id === 'p1' && l.cycle_exercise_id === 's2_e2' && l.week === 10)?.kg)).toBe(32.5)
+    expect(errori).toEqual([])
+  })
+
+  test('sul telefono gli esercizi si scelgono dall\'elenco', async ({ page }) => {
+    const errori = await apri(page)
+    await page.getByRole('button', { name: 'APRI IL TURNO' }).click()
+    // Il pulsante grande apre l'elenco di tutti gli esercizi del giorno.
+    await page.getByRole('button', { name: /Tocca per vederli tutti/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Esercizi del giorno' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: /^Squat$/, selected: true })).toBeVisible()
+    await page.getByRole('tab', { name: 'Rematore manubrio + Lat machine' }).click()
+    // Si chiude da solo, e in cima c'è la superserie, con l'ultima freccia spenta.
+    await expect(page.getByRole('dialog', { name: 'Esercizi del giorno' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Esercizio 3 di 3: Rematore manubrio \+ Lat machine\./ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Esercizio dopo' })).toBeDisabled()
+    expect(await scorreDiLato(page)).toBe(false)
     expect(errori).toEqual([])
   })
 
@@ -346,8 +365,7 @@ test('iPad in piedi: una colonna sola', async ({ page }) => {
   await apri(page)
   await page.getByText('13:30').first().click()
   await expect(page.getByText('SCHEDA FINITA')).toBeVisible()
-  // Le linguette degli esercizi in fila, in alto, come sul telefono.
-  const [squat, panca] = await Promise.all([/^Squat$/, /Panca piana/].map(n => page.getByRole('tab', { name: n }).boundingBox()))
-  expect(Math.abs(panca.y - squat.y)).toBeLessThan(2)
-  expect(panca.x).toBeGreaterThan(squat.x)
+  // Come sul telefono: il pulsante grande, e l'elenco solo toccandolo.
+  await expect(page.getByRole('button', { name: /^Esercizio 1 di 3: Squat\./ })).toBeVisible()
+  await expect(page.getByRole('tablist', { name: 'Esercizi del giorno' })).toHaveCount(0)
 })

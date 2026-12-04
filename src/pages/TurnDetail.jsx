@@ -31,6 +31,7 @@ import MenuPuntini from '../components/MenuPuntini'
 import Anello from '../components/Anello'
 import MiniLinea from '../components/MiniLinea'
 import NuovaDaFinita from '../components/NuovaDaFinita'
+import { ElencoEsercizi, SceltaEsercizio, FoglioEsercizi } from '../components/EserciziDelGiorno'
 import { Icona, IconaTesto } from '../components/Icone'
 import { contaPesi, contaPersoneFatte, andamentoPersona } from '../lib/conteggio'
 import { pulsantePrincipale, pulsanteAnnulla } from '../lib/kit'
@@ -120,6 +121,8 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
   const [giorniPersone, setGiorniPersone] = useState({})
   // Il foglio «NUOVA SCHEDA DA QUESTA», dalla striscia della scheda finita.
   const [nuovaDaQui, setNuovaDaQui] = useState(false)
+  // Sul telefono: l'elenco degli esercizi del giorno, aperto dal pulsante grande.
+  const [elencoAperto, setElencoAperto] = useState(false)
   // Tablet sdraiato: due colonne (vedi renderGruppo). Non dentro il pannello
   // di un'altra schermata, né per gli ospiti: lì la colonna è già stretta.
   const schermoLargo = useSchermoLargo()
@@ -537,45 +540,27 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
   )
 
   /**
-   * Le linguette degli esercizi del giorno: una per esercizio (o superserie,
-   * o circuito), con quante persone l'hanno già finito.
-   *
-   * Prima gli esercizi erano righe da aprire e chiudere una per una, e con
-   * tre aperte la pagina diventava lunghissima. Ora se ne guarda uno alla
-   * volta: si tocca la linguetta e sotto ci sono le persone, con i pesi
-   * grandi. Sul telefono stanno in fila in alto e scorrono di lato; sul
-   * tablet sdraiato in colonna a sinistra.
+   * Gli esercizi del giorno per l'elenco (vedi EserciziDelGiorno.jsx): una
+   * voce per esercizio, superserie o circuito, con le ripetizioni di questa
+   * settimana e quante persone previste oggi l'hanno già finito.
    */
-  const renderLinguette = verticale => (
-    <div role="tablist" aria-label="Esercizi del giorno" aria-orientation={verticale ? 'vertical' : 'horizontal'}
-      style={verticale ? { display: 'flex', flexDirection: 'column', gap: '8px' } : filaLinguette}>
-      {groups.map(group => {
-        const chiave = chiaveGruppo(group)
-        const scelta = chiave === sceltoKey
-        const { fatti, totale: quanti } = contaPersoneFatte({ gruppo: group, persone: previsti, pesi: loads, settimana })
-        const finito = quanti > 0 && fatti === quanti
-        const circuito = group.type === 'circuit'
-        return (
-          <button key={chiave} type="button" role="tab" aria-selected={scelta} aria-label={nomeGruppo(group)}
-            onClick={() => { setScelto(chiave); if (!verticale && elencoRef.current) elencoRef.current.scrollTop = 0 }}
-            style={{
-              ...linguetta, ...(verticale ? linguettaVerticale : null),
-              ...(scelta ? {
-                background: circuito ? 'rgba(59,130,246,0.16)' : 'var(--acc-riempimento)',
-                border: `1px solid ${circuito ? 'var(--circuito)' : 'var(--accento)'}`, color: '#fff',
-              } : null),
-            }}>
-            {group.type === 'superset' && <Icona nome="superserie" size={16} style={{ color: 'var(--accento)' }} />}
-            {circuito && <Icona nome="circuito" size={16} style={{ color: 'var(--circuito)' }} />}
-            <span style={{ ...nomeLinguetta, ...(verticale ? { whiteSpace: 'normal' } : null) }}>{nomeGruppo(group)}</span>
-            <span aria-hidden="true" style={{ flexShrink: 0, display: 'flex', color: finito ? 'var(--ok)' : scelta ? 'var(--testo-forte)' : 'var(--testo-fioco)' }}>
-              {finito ? <Icona nome="spunta" size={17} spessore={2.6} /> : `${fatti}/${quanti}`}
-            </span>
-          </button>
-        )
-      })}
-    </div>
-  )
+  const voci = groups.map(group => {
+    const { fatti, totale: quanti } = contaPersoneFatte({ gruppo: group, persone: previsti, pesi: loads, settimana })
+    const reps = group.type === 'circuit'
+      ? `${group.exercises[0]?.reps_c} giri`
+      // Una superserie con le stesse ripetizioni le dice una volta sola.
+      : [...new Set(group.exercises.map(e => scriviReps(repsPerSettimana(e, settimana, totale, passo))))].join(' · ')
+    return {
+      chiave: chiaveGruppo(group), nome: nomeGruppo(group), tipo: group.type,
+      etichetta: group.label?.replace('CIR-', '').replace('SS-', '') || '', reps, fatti, totale: quanti,
+    }
+  })
+  // Cambiando esercizio si riparte dalla prima persona.
+  const scegliEsercizio = chiave => {
+    setScelto(chiave)
+    setElencoAperto(false)
+    if (elencoRef.current) elencoRef.current.scrollTop = 0
+  }
 
   // In cima al gruppo: il nome grande e le ripetizioni di questa settimana,
   // scritte una volta sola invece che sotto ogni nome. Con una persona sola
@@ -765,9 +750,15 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
   )
 
   // Il gruppo scelto: il titolo, e sotto le persone.
-  const renderCorpo = group => (
+  // Sul telefono nome e ripetizioni stanno già nel pulsante grande in cima:
+  // qui resta solo il TIMER, se è un circuito.
+  const renderCorpo = (group, { conTitolo = true } = {}) => (
     <section aria-label={nomeGruppo(group)}>
-      {renderTestaGruppo(group)}
+      {conTitolo ? renderTestaGruppo(group) : group.type === 'circuit' && secondiDaTesto(group.exercises[0]?.reps_a) && (
+        <button type="button" onClick={() => setTimer(group)} style={{ ...pulsanteTimer, width: '100%', justifyContent: 'center', marginBottom: '10px' }}>
+          <Icona nome="gioca" size={18} /> TIMER DEL CIRCUITO
+        </button>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {inOrdine.map((client, indice) => (
           <Fragment key={client.id}>
@@ -865,7 +856,9 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
       {/* Le linguette degli esercizi restano ferme in alto: si cambia
           esercizio senza tornare su. */}
       {!inCaricamento && !unaPersona && !affiancato && groups.length > 0 && (
-        <div style={{ padding: '12px 16px 4px', flexShrink: 0 }}>{renderLinguette(false)}</div>
+        <div style={{ padding: '12px 16px 4px', flexShrink: 0 }}>
+          <SceltaEsercizio voci={voci} scelta={sceltoKey} onScegli={scegliEsercizio} onApriElenco={() => setElencoAperto(true)} />
+        </div>
       )}
 
       <div style={scroll} ref={elencoRef}>
@@ -885,7 +878,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
           </section>
         ))}
 
-        {!inCaricamento && !unaPersona && !affiancato && gruppoScelto && renderCorpo(gruppoScelto)}
+        {!inCaricamento && !unaPersona && !affiancato && gruppoScelto && renderCorpo(gruppoScelto, { conTitolo: false })}
 
         {/* Sul tablet sdraiato: a sinistra gli esercizi del giorno, a destra
             le persone con i loro pesi. */}
@@ -894,7 +887,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
             {/* Sugli iPad da 1024 punti lo spazio è meno: la colonna dei
                 titoli si stringe fino al 40%, la destra resta comoda. */}
             <div style={{ width: 'min(300px, 40%)', flexShrink: 0, position: 'sticky', top: 0 }}>
-              {renderLinguette(true)}
+              <ElencoEsercizi voci={voci} scelta={sceltoKey} onScegli={scegliEsercizio} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               {gruppoScelto && renderCorpo(gruppoScelto)}
@@ -923,6 +916,11 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
           onSave={(updates) => saveLoads(editModal.client.id, settimana, updates)}
           onClose={() => setEditModal(null)}
         />
+      )}
+
+      {elencoAperto && (
+        <FoglioEsercizi voci={voci} scelta={sceltoKey} giorno={etichettaGiorno(day, giorniDi(cycle))}
+          persone={previsti.length} onScegli={scegliEsercizio} onChiudi={() => setElencoAperto(false)} />
       )}
 
       {nuovaDaQui && (
@@ -1192,18 +1190,6 @@ const pulsanteTimer = {
   color: 'var(--circuito)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '800', letterSpacing: '1px',
   touchAction: 'manipulation', cursor: 'pointer',
 }
-const filaLinguette = {
-  display: 'flex', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none',
-  margin: '0 -16px', padding: '2px 16px 4px', WebkitOverflowScrolling: 'touch',
-}
-const linguetta = {
-  display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '42px', maxWidth: '240px',
-  padding: '0 14px', borderRadius: '21px', background: 'var(--sup)', border: '1px solid var(--sup-alta)',
-  color: 'var(--testo-forte)', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '17px', fontWeight: '700',
-  cursor: 'pointer', touchAction: 'manipulation',
-}
-const linguettaVerticale = { maxWidth: 'none', minHeight: '52px', borderRadius: '14px', padding: '8px 14px', textAlign: 'left' }
-const nomeLinguetta = { flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'left' }
 const strisciaFinita = {
   display: 'flex', alignItems: 'flex-start', gap: '10px', margin: '10px 16px 0', padding: '9px 10px 9px 12px', flexShrink: 0,
   borderRadius: '12px', background: 'rgba(234,179,8,0.09)', border: '1px solid rgba(234,179,8,0.4)',
