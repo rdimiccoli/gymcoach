@@ -21,7 +21,18 @@ import { comePulsante } from '../lib/stile'
  *           reps, fatti, totale }] nell'ordine della scheda.
  */
 
-/** Una riga dell'elenco: numero, nome intero, ripetizioni, chi ha finito. */
+/**
+ * Una riga dell'elenco: numero, nome intero e, a destra, le ripetizioni di
+ * questa settimana. Sotto, una barretta che si riempie man mano che le
+ * persone finiscono; quando hanno finito tutti, il numero diventa una spunta
+ * verde.
+ *
+ * Prima a destra c'era «0/6» (quante persone su quante): a Ruggiero non
+ * piaceva (4/12/2026). Le ripetizioni sono quello che il coach guarda.
+ *
+ * I circuiti non hanno la barretta: lì i pesi non si segnano quasi mai (a
+ * dicembre 2026, uno ogni cinque esercizi), e resterebbe sempre vuota.
+ */
 function RigaEsercizio({ voce, numero, scelta, onScegli }) {
   const finito = voce.totale > 0 && voce.fatti >= voce.totale
   const circuito = voce.tipo === 'circuit'
@@ -36,8 +47,8 @@ function RigaEsercizio({ voce, numero, scelta, onScegli }) {
       <span style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
         <span aria-hidden="true" style={{
           ...numeroTondo,
-          background: scelta ? (circuito ? 'var(--circuito)' : 'var(--accento)') : 'var(--sup-alta)',
-        }}>{numero}</span>
+          background: finito ? 'var(--ok)' : scelta ? (circuito ? 'var(--circuito)' : 'var(--accento)') : 'var(--sup-alta)',
+        }}>{finito ? <Icona nome="spunta" size={17} spessore={3} /> : numero}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           {voce.tipo === 'superset' && (
             <span style={{ ...tipo, color: 'var(--accento)' }}><Icona nome="superserie" size={13} /> SUPERSERIE</span>
@@ -46,17 +57,16 @@ function RigaEsercizio({ voce, numero, scelta, onScegli }) {
             <span style={{ ...tipo, color: '#60a5fa' }}><Icona nome="circuito" size={13} /> CIRCUITO {voce.etichetta}</span>
           )}
           <span style={{ ...nome, color: finito && !scelta ? 'var(--testo-medio)' : '#fff' }}>{voce.nome}</span>
-          {voce.reps && <span style={{ display: 'block', fontSize: '14px', color: 'var(--testo-medio)' }}>{voce.reps}</span>}
         </span>
-        <span aria-hidden="true" style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
-          {finito
-            ? <Icona nome="spunta" size={21} spessore={2.8} style={{ color: 'var(--ok)' }} />
-            : <span style={{ fontFamily: condensato, fontSize: '19px', fontWeight: '800', color: scelta ? '#fff' : 'var(--testo-medio)' }}>{voce.fatti}/{voce.totale}</span>}
+        {voce.reps && (
+          <span style={{ ...ripetizioni, color: circuito ? '#60a5fa' : scelta ? 'var(--accento)' : 'var(--testo-forte)' }}>{voce.reps}</span>
+        )}
+      </span>
+      {!circuito && (
+        <span aria-hidden="true" style={barra}>
+          <span style={{ display: 'block', width: `${parte * 100}%`, height: '100%', borderRadius: '2px', background: finito ? 'var(--ok)' : 'var(--accento)', transition: 'width 300ms ease' }} />
         </span>
-      </span>
-      <span aria-hidden="true" style={barra}>
-        <span style={{ display: 'block', width: `${parte * 100}%`, height: '100%', borderRadius: '2px', background: finito ? 'var(--ok)' : circuito ? 'var(--circuito)' : 'var(--accento)', transition: 'width 300ms ease' }} />
-      </span>
+      )}
     </button>
   )
 }
@@ -110,11 +120,11 @@ export function SceltaEsercizio({ voci, scelta, onScegli, onApriElenco }) {
               {voce.reps && <span style={{ color: circuito ? '#60a5fa' : 'var(--accento)' }}> {voce.reps}</span>}
             </span>
           </span>
+          {/* Le ripetizioni sono già nel titolo: qui solo la spunta, quando
+              hanno finito tutti, e la «v» che dice che si apre l'elenco. */}
           <span style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-            {finito
-              ? <Icona nome="spunta" size={22} spessore={2.8} style={{ color: 'var(--ok)' }} />
-              : <span style={{ fontFamily: condensato, fontSize: '19px', fontWeight: '800', color: '#fff' }}>{voce.fatti}/{voce.totale}</span>}
-            <Icona nome="apri" size={22} spessore={2.8} style={{ color: circuito ? '#60a5fa' : 'var(--accento)' }} />
+            {finito && <Icona nome="spunta" size={22} spessore={2.8} style={{ color: 'var(--ok)' }} />}
+            <Icona nome="apri" size={24} spessore={2.8} style={{ color: circuito ? '#60a5fa' : 'var(--accento)' }} />
           </span>
         </button>
         <button type="button" onClick={() => dopo && onScegli(dopo.chiave)} disabled={!dopo}
@@ -138,12 +148,12 @@ export function SceltaEsercizio({ voci, scelta, onScegli, onApriElenco }) {
 }
 
 /** Il foglio che sale toccando il pulsante grande: tutto l'elenco. */
-export function FoglioEsercizi({ voci, scelta, giorno, persone, onScegli, onChiudi }) {
+export function FoglioEsercizi({ voci, scelta, giorno, onScegli, onChiudi }) {
   return (
     <div className="velo-entra" style={velo} onClick={e => { if (e.target === e.currentTarget) onChiudi() }}>
       <div className="foglio-entra" role="dialog" aria-modal="true" aria-label="Esercizi del giorno" style={foglio}>
         <h2 style={titoloFoglio}>ESERCIZI DEL {giorno.toUpperCase()}</h2>
-        <p style={testoFoglio}>Quanti hanno già finito, su {persone}. Tocca quello da aprire.</p>
+        <p style={testoFoglio}>Tocca quello da aprire. La barretta si riempie man mano che le persone finiscono.</p>
         <ElencoEsercizi voci={voci} scelta={scelta} onScegli={onScegli} />
         <button type="button" onClick={onChiudi} style={pulsanteAnnulla}>Chiudi</button>
       </div>
@@ -165,6 +175,12 @@ const tipo = {
   fontFamily: condensato, fontSize: '13px', fontWeight: '800', letterSpacing: '1px',
 }
 const nome = { display: 'block', fontFamily: condensato, fontSize: '19px', fontWeight: '800', lineHeight: 1.15 }
+// Le ripetizioni a destra, grandi. Una superserie con ripetizioni diverse
+// («4 × 8 · 3 × 10») va a capo invece di uscire dalla riga.
+const ripetizioni = {
+  flexShrink: 0, maxWidth: '45%', textAlign: 'right',
+  fontFamily: condensato, fontSize: '22px', fontWeight: '900', lineHeight: 1.1,
+}
 const barra = { display: 'block', width: '100%', height: '4px', borderRadius: '2px', background: 'var(--sup-alta)', overflow: 'hidden' }
 const freccia = {
   width: '50px', flexShrink: 0, borderRadius: 'var(--r-pulsante)', padding: 0, cursor: 'pointer',

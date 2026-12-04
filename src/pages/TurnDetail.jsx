@@ -920,7 +920,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
 
       {elencoAperto && (
         <FoglioEsercizi voci={voci} scelta={sceltoKey} giorno={etichettaGiorno(day, giorniDi(cycle))}
-          persone={previsti.length} onScegli={scegliEsercizio} onChiudi={() => setElencoAperto(false)} />
+          onScegli={scegliEsercizio} onChiudi={() => setElencoAperto(false)} />
       )}
 
       {nuovaDaQui && (
