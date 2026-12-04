@@ -23,7 +23,7 @@ import { capacita } from './lib/capacita'
 import ScegliCoach, { ConfermaCambio } from './components/ScegliCoach'
 import Notifier from './components/Notifier'
 import IndicatoreCoda from './components/IndicatoreCoda'
-import { run, notifyOk } from './lib/notify'
+import { run } from './lib/notify'
 import { coachScelto, scegliCoach, decidiCoach } from './lib/coachAttivo'
 // Caricati solo quando servono davvero: il blocco biometrico riguarda chi
 // l'ha attivato, e finiva nel pacchetto di tutti.
@@ -465,8 +465,8 @@ export default function App() {
           onRisposta={risposta => {
             setDomanda(null)
             rispondi(domanda, coach, risposta)
-            if (risposta === 'segnala') navigate('segnalazioni', { scrivi: true, tipo: 'modifica' })
-            else notifyOk(risposta === 'si' ? 'Grazie! Ruggiero sarà contento.' : 'Grazie della sincerità. Se ti va, spiega cosa non va in SEGNALAZIONI.')
+            // SÌ chiude e basta; NO porta a scrivere cosa cambiare.
+            if (risposta === 'no' && domanda.segnala) navigate('segnalazioni', { scrivi: true, tipo: 'modifica' })
           }} />
       )}
       <Notifier />

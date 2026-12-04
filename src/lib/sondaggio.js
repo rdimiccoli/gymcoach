@@ -3,7 +3,7 @@
  *
  * La accende lui dal database, quando vuole (vedi
  * supabase/migrazione-sondaggi.sql). Ogni coach la vede una volta sola,
- * appena torna in Home, e risponde con un tocco: sì, no o segnala.
+ * appena torna in Home, e risponde con un tocco: SÌ, oppure NO, SEGNALA.
  *
  * Qui la parte che si ricorda le cose sul telefono: a chi è già stata fatta
  * la domanda, e le risposte date senza rete, che partono alla prossima
@@ -13,7 +13,7 @@
 const CHIAVE_FATTE = 'gymcoach.sondaggi-risposti'
 const CHIAVE_IN_ATTESA = 'gymcoach.sondaggi-in-attesa'
 
-export const RISPOSTE = ['si', 'no', 'segnala']
+export const RISPOSTE = ['si', 'no']
 
 function leggi(chiave, vuoto) {
   try { return JSON.parse(localStorage.getItem(chiave) || 'null') ?? vuoto } catch { return vuoto }

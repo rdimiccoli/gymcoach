@@ -848,7 +848,7 @@ export default function Settings({ navigate, goHome, session, coach, coaches = [
             onClick={() => navigate('segnalazioni')} />
         )}
         {apriNovita && (
-          <Riga icona="novita" etichetta="Cosa c'è di nuovo" valore={NOVITA[0]?.data} onClick={apriNovita} />
+          <Riga icona="annuncio" etichetta="Cosa c'è di nuovo" valore={NOVITA[0]?.data} onClick={apriNovita} />
         )}
         {/* Quale versione gira qui: se un iPad è rimasto indietro si vede. */}
         <div style={{ color: 'var(--testo-fioco)', fontSize: '12px', margin: '2px 2px 0' }}>

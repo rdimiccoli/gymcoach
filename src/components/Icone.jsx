@@ -143,7 +143,9 @@ const ICONE = {
   gioca: <path d="M7 4l13 8-13 8z" />,
   pausa: { disegno: <path d="M8 5v14M16 5v14" />, spessore: 3 },
   carica: <><path d="M12 15V3" /><path d="M7 8l5-5 5 5" /><path d="M5 20h14" /></>,
-  novita: <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" />,
+  // Il megafono: un annuncio, «cosa c'è di nuovo». (La stellina che c'era
+  // qui prima Ruggiero non la vuole vedere: vedi CLAUDE.md.)
+  annuncio: <><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z" /><path d="M17 9a4 4 0 0 1 0 6" /></>,
   esci: <><path d="M14 4h5v16h-5" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>,
   // Tre puntini in fila, per il menu delle azioni: punti, non tratti.
   puntini: { disegno: <path d="M5 12h.01M12 12h.01M19 12h.01" />, spessore: 3.6 },

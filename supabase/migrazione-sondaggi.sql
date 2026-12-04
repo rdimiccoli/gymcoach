@@ -3,7 +3,7 @@
 --
 -- Una domanda che Ruggiero accende quando vuole (di solito dopo un
 -- aggiornamento). Ogni coach la vede una volta sola, appena torna in Home, e
--- risponde con un tocco: SÌ, NO, oppure SEGNALA (che apre le segnalazioni).
+-- risponde con un tocco: SÌ, oppure NO, SEGNALA (che apre le segnalazioni).
 --
 -- Aggiunge e basta: due tabelle nuove e una vista. Prima di lanciarla l'app
 -- funziona come sempre, solo senza domanda (vedi src/lib/capacita.js).
@@ -25,7 +25,7 @@ create table if not exists sondaggi_risposte (
   sondaggio_id uuid not null references sondaggi(id),
   coach_id uuid references coaches(id) on delete set null,
   coach text,
-  risposta text not null check (risposta in ('si', 'no', 'segnala')),
+  risposta text not null check (risposta in ('si', 'no')),
   creata timestamptz not null default now(),
   unique (sondaggio_id, coach_id)
 );
@@ -56,9 +56,8 @@ grant select, insert on sondaggi_risposte to authenticated;
 -- Si apre da Supabase → Table Editor → sondaggi_risultati.
 create or replace view sondaggi_risultati with (security_invoker = true) as
   select s.creato, s.domanda, s.attivo,
-         count(r.id) filter (where r.risposta = 'si')      as si,
-         count(r.id) filter (where r.risposta = 'no')      as no,
-         count(r.id) filter (where r.risposta = 'segnala') as segnala,
+         count(r.id) filter (where r.risposta = 'si') as si,
+         count(r.id) filter (where r.risposta = 'no') as no,
          string_agg(r.coach || ': ' || r.risposta, ', ' order by r.creata) as chi,
          s.id
   from sondaggi s

@@ -46,7 +46,7 @@ export const NOVITA = [
       {
         icona: '🙋',
         titolo: 'OGNI TANTO, UNA DOMANDA DA ROGER',
-        testo: 'Dopo un aggiornamento, in Home può comparire «TI PIACCIONO LE NUOVE MODIFICHE?». Un tocco: SÌ, NO, oppure SEGNALA per scrivergli cosa cambieresti.',
+        testo: 'Dopo un aggiornamento, in Home può comparire «TI PIACCIONO LE NUOVE MODIFICHE?». Un tocco: SÌ, oppure NO, SEGNALA per scrivergli cosa cambieresti.',
         dove: ['HOME'],
         nota: 'Compare una volta sola, e mai in mezzo a una seduta.',
         serve: 'sondaggi',
@@ -98,7 +98,7 @@ export const NOVITA = [
         nota: 'I pesi della vecchia non si perdono: nella nuova li vedi accanto a ogni casella, come SCHEDA PREC. La vecchia la trovi sempre in SCHEDE.',
       },
       {
-        icona: '✨',
+        icona: '➡️',
         titolo: 'LE PAGINE SCIVOLANO',
         testo: 'Andando avanti la pagina nuova entra da destra, tornando indietro da sinistra: si capisce sempre da che parte si sta andando.',
         dove: ['DAPPERTUTTO'],

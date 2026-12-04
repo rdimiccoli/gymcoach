@@ -20,7 +20,7 @@
  * fare, non un regalo.
  */
 
-export const EMOJI_COACH = ['💪', '🏋️', '🥊', '🔥', '⭐', '🎯', '🦁', '🐻', '🚀', '🏆']
+export const EMOJI_COACH = ['💪', '🏋️', '🥊', '🔥', '🏃', '🎯', '🦁', '🐻', '🚀', '🏆']
 
 /**
  * Cosa mostrare nel cerchio: { tipo: 'emoji' | 'iniziale', valore }.

@@ -23,3 +23,5 @@
 - **Modalità giro** (una persona alla volta a tutto schermo, si passa alla
   successiva in ordine): in palestra non c'è un ordine fisso, non servirebbe
   (Ruggiero, 3/12/2026).
+- **Stelline e scintille** (✨ e simili, disegnate o emoji) come icona o
+  decorazione: Ruggiero le detesta. Mai, in nessuna schermata (4/12/2026).
