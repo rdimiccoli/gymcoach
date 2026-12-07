@@ -861,6 +861,25 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
         </div>
       )}
 
+      {/* Sul tablet sdraiato: a sinistra gli esercizi del giorno, a destra
+          le persone con i loro pesi. Ogni colonna scorre per conto suo.
+          Fino al 7/12/2026 scorrevano insieme, con l'elenco «appiccicato» in
+          alto: su un iPad da 1024×768 con sei o sette esercizi gli ultimi
+          restavano sotto il bordo, e per arrivarci scorrevano via anche le
+          persone (segnalazione di Manu, «Scrolling»). */}
+      {!inCaricamento && !unaPersona && affiancato && groups.length > 0 ? (
+        <div style={dueColonne}>
+          <div style={colonnaEsercizi} data-scorre>
+            <ElencoEsercizi voci={voci} scelta={sceltoKey} onScegli={scegliEsercizio} />
+            <div style={{ height: '20px' }} />
+          </div>
+          <div style={colonnaPersone} ref={elencoRef} data-scorre>
+            {gruppoScelto && renderCorpo(gruppoScelto)}
+            {!soloAtleti && <OspitiDelGiorno turn={turn} navigate={navigate} />}
+            <div style={{ height: '20px' }} />
+          </div>
+        </div>
+      ) : (
       <div style={scroll} ref={elencoRef}>
         {inCaricamento && <ScheletroElenco righe={4} />}
         {!inCaricamento && exercises.length === 0 && (
@@ -880,26 +899,12 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
 
         {!inCaricamento && !unaPersona && !affiancato && gruppoScelto && renderCorpo(gruppoScelto, { conTitolo: false })}
 
-        {/* Sul tablet sdraiato: a sinistra gli esercizi del giorno, a destra
-            le persone con i loro pesi. */}
-        {!inCaricamento && !unaPersona && affiancato && groups.length > 0 && (
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-            {/* Sugli iPad da 1024 punti lo spazio è meno: la colonna dei
-                titoli si stringe fino al 40%, la destra resta comoda. */}
-            <div style={{ width: 'min(300px, 40%)', flexShrink: 0, position: 'sticky', top: 0 }}>
-              <ElencoEsercizi voci={voci} scelta={sceltoKey} onScegli={scegliEsercizio} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              {gruppoScelto && renderCorpo(gruppoScelto)}
-            </div>
-          </div>
-        )}
-
         {/* Dentro la scheda di una singola persona non si aggiungono ospiti:
             si è già dentro a qualcuno. */}
         {!soloAtleti && <OspitiDelGiorno turn={turn} navigate={navigate} />}
         <div style={{ height: '20px' }} />
       </div>
+      )}
 
       {timer && <Suspense fallback={null}><TimerCircuito group={timer} onClose={() => setTimer(null)} /></Suspense>}
 
@@ -1142,6 +1147,12 @@ const testataPersona = {
 
 const pannello = { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: 'var(--fondo)', overflow: 'hidden', position: 'relative' }
 const scroll = { flex: 1, overflowY: 'auto', padding: '10px 16px', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }
+// Tablet sdraiato: le due colonne prendono l'altezza che resta, e scorrono
+// ognuna da sola. Sugli iPad da 1024 punti la colonna degli esercizi si
+// stringe fino al 40%, la destra resta comoda.
+const dueColonne = { flex: 1, minHeight: 0, display: 'flex', gap: '16px', padding: '10px 16px 0' }
+const colonnaEsercizi = { width: 'min(300px, 40%)', flexShrink: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain' }
+const colonnaPersone = { flex: 1, minWidth: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain' }
 // I tasti dei chili: 76×60, il doppio di prima (44×44). Si toccano tutto
 // il giorno, spesso senza guardare, e con le mani sudate.
 const tastoGrande = {

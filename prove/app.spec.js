@@ -393,6 +393,35 @@ for (const [nome, larghezza, altezza] of [['iPad sdraiato', 1112, 802], ['iPad i
   })
 }
 
+// Il 7/12/2026 Manu, da un iPad da 1024×768: «Scrolling». Con sette esercizi
+// l'elenco di sinistra non ci stava, e per arrivare agli ultimi scorrevano via
+// anche le persone. Ora ogni colonna scorre per conto suo.
+test('iPad 9,7" sdraiato: l\'elenco degli esercizi scorre da solo', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 748 })
+  const errori = await apri(page)
+  await page.evaluate(() => {
+    const d = window.__dbFinto
+    ;[['x1', 'Laterali abduzione'], ['x2', 'Pulley'], ['x3', 'Trazioni'], ['x4', 'Gluteo 90'], ['x5', 'Abductor']].forEach(([id, name]) => d.exercises.push({ id, name }))
+    const riga = (id, ex, i, g) => ({ id, cycle_id: 's2', exercise_id: ex, day: 1, sort_order: 10 + i, superset_group: g, reps_a: g ? '40s' : '4x10', reps_b: g ? '20s' : '4x8', reps_c: g ? '3' : '5x5' })
+    d.cycle_exercises.push(riga('s2_x1', 'x1', 1, null), riga('s2_x2', 'x2', 2, null), riga('s2_x3', 'x3', 3, null), riga('s2_x4', 'x4', 4, 'CIR-B'), riga('s2_x5', 'x5', 5, 'CIR-B'))
+  })
+  await page.getByText('13:30').first().click()
+  await expect(page.getByRole('tab', { name: /^Squat$/, selected: true })).toBeVisible()
+  // Finito il passaggio animato fra le pagine, prima di scorrere.
+  await page.waitForFunction(() => !document.documentElement.dataset.passaggio)
+  const elenco = page.getByRole('tablist', { name: 'Esercizi del giorno' })
+  const box = await elenco.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + 80)
+  await page.mouse.wheel(0, 2000)
+  // L'ultimo esercizio arriva in vista, e le persone a destra non si sono mosse.
+  await expect(page.getByRole('tab', { name: /Gluteo 90/ })).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-scorre]')]
+    .filter(c => !c.querySelector('[role=tablist]') && getComputedStyle(c).overflowY === 'auto')
+    .map(c => c.scrollTop))).toEqual([0])
+  expect(await scorreDiLato(page)).toBe(false)
+  expect(errori).toEqual([])
+})
+
 test('iPad in piedi: una colonna sola', async ({ page }) => {
   await page.setViewportSize({ width: 810, height: 1080 })
   await apri(page)
