@@ -9,13 +9,14 @@ import TopBar from '../components/TopBar'
 import BottomNav from '../components/BottomNav'
 import { nomeCompleto } from '../lib/nomi'
 import { IconaTesto } from '../components/Icone'
+import Massimali from '../components/Massimali'
 
 // La settimana esatta. Prima si scriveva «Sett. 1–2» sia per la prima sia
 // per la seconda — le coppie di settimane delle ripetizioni — e due carichi
 // diversi sembravano registrati nello stesso momento.
 const WEEK_LABEL = w => `Sett. ${w}`
 
-export default function AthleteProfile({ navigate, goBack, goHome, params }) {
+export default function AthleteProfile({ navigate, goBack, goHome, params, coach }) {
   const { client } = params
   const [history, setHistory] = useState([]) // [{ exerciseName, entries: [{ cycleName, date, week, kg }] }]
   const [loading, setLoading] = useState(true)
@@ -121,7 +122,7 @@ export default function AthleteProfile({ navigate, goBack, goHome, params }) {
         {loading && <ScheletroStorico />}
 
         {!loading && history.length === 0 && (
-          <div style={{ color: 'var(--bordo-forte)', textAlign: 'center', padding: '40px', fontSize: '14px', border: '1px dashed var(--sup-alta)', borderRadius: '8px' }}>
+          <div style={{ color: 'var(--bordo-forte)', textAlign: 'center', padding: '40px', fontSize: '14px', border: '1px dashed var(--sup-alta)', borderRadius: '8px', marginBottom: '20px' }}>
             Nessun carico registrato ancora.
           </div>
         )}
@@ -161,7 +162,15 @@ export default function AthleteProfile({ navigate, goBack, goHome, params }) {
               <Tessera etichetta="RECORD" valore={`${somma.record}`} sotto={somma.record === 1 ? 'battuto' : 'battuti'} />
               <Tessera etichetta="SCHEDE" valore={`${schede}`} sotto={schede === 1 ? 'seguita' : 'seguite'} />
             </div>
+          </>
+        )}
 
+        {/* I massimali ci sono anche per chi non ha ancora carichi: il test
+            si fa spesso il primo giorno. */}
+        {!loading && <Massimali client={client} coach={coach} eserciziSuoi={history.map(e => e.name)} />}
+
+        {!loading && history.length > 0 && (
+          <>
             <div style={{ color: 'var(--testo-debole)', fontSize: '12px', letterSpacing: '2px', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '700', marginBottom: '8px' }}>
               ESERCIZIO PER ESERCIZIO
             </div>

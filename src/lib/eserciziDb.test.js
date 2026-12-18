@@ -35,13 +35,16 @@ vi.mock('./notify', () => ({
   notifyError: vi.fn(),
 }))
 
+let caps = { massimali: false }
+vi.mock('./capacita', () => ({ capacita: async () => caps }))
+
 const { eliminaEsercizio, unisciEsercizi } = await import('./eserciziDb')
 
 const CANCELLATO = { data: [{ id: 'x' }], error: null }
 const ANCORA_USATO = { data: null, error: { code: '23503' } }
 const PERMESSO_NEGATO = { data: [], error: null }
 
-beforeEach(() => { registro = []; risposteEsercizio = [] })
+beforeEach(() => { registro = []; risposteEsercizio = []; caps = { massimali: false } })
 
 describe('eliminare un esercizio', () => {
   it('se non è usato si cancella e basta, senza toccare le schede', async () => {
@@ -68,6 +71,13 @@ describe('unire un doppione', () => {
     risposteEsercizio = [CANCELLATO]
     expect(await unisciEsercizi('doppione', 'giusto')).toBe(true)
     expect(registro).toEqual(['update cycle_exercises', 'delete exercises'])
+  })
+
+  it('con i massimali, sposta prima quelli: cancellando il doppione se ne andrebbero', async () => {
+    caps = { massimali: true }
+    risposteEsercizio = [CANCELLATO]
+    expect(await unisciEsercizi('doppione', 'giusto')).toBe(true)
+    expect(registro).toEqual(['update massimali', 'update cycle_exercises', 'delete exercises'])
   })
 
   it('non cancella mai le schede, nemmeno se il doppione risulta ancora usato', async () => {

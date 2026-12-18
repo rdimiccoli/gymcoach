@@ -82,7 +82,7 @@ let richiesta = null
  */
 export function capacita() {
   richiesta ||= (async () => {
-    const [categorie, assegnazioni, colonnaSilver, ospiti, emojiCoach, vistaCoach, fotoCoach, giorniScheda, ordinePersone, settimaneScheda, colonnaOgni, colonnaFasi, ordineTurni, giorniPersona, notaPersona, ultimiAllenamenti, andamento, copie, segnalazioni, domande, risposte] = await Promise.all([
+    const [categorie, assegnazioni, colonnaSilver, ospiti, emojiCoach, vistaCoach, fotoCoach, giorniScheda, ordinePersone, settimaneScheda, colonnaOgni, colonnaFasi, ordineTurni, giorniPersona, notaPersona, ultimiAllenamenti, andamento, copie, segnalazioni, domande, risposte, massimali] = await Promise.all([
       presente('exercises', 'muscle_group'),
       presente('cycle_clients', 'cycle_id'),
       presente('clients', 'silver'),
@@ -104,6 +104,7 @@ export function capacita() {
       presente('segnalazioni', 'id'),
       presente('sondaggi', 'id'),
       presente('sondaggi_risposte', 'risposta'),
+      presente('massimali', 'kg'),
     ])
     // Il Silver da solo non serve a niente: il segno esiste per poter essere
     // ospiti. Si accende solo se ci sono entrambi i pezzi.
@@ -126,7 +127,9 @@ export function capacita() {
       // Le segnalazioni dei coach (cosa non va, idee, cosa cambiare).
       segnalazioni,
       // La domanda di Ruggiero ai coach (migrazione-sondaggi.sql).
-      sondaggi: domande && risposte }
+      sondaggi: domande && risposte,
+      // I massimali dei fondamentali (migrazione-massimali.sql).
+      massimali }
   })()
   return richiesta
 }

@@ -54,12 +54,15 @@ export async function unisciPersone(tenere, togliere) {
     if (error) return { ok: false }
   }
 
-  // 2 · Note, ospiti, assegnazioni, giorni: dove ci sono.
+  // 2 · Note, ospiti, assegnazioni, giorni, massimali: dove ci sono.
+  // I massimali si spostano tutti: sono uno storico, due test dello stesso
+  // giorno possono stare insieme.
   const tabelle = [
     'client_notes',
     caps.silver && 'client_visits',
     caps.assegnazioni && 'cycle_clients',
     caps.giorniPersona && 'giorni_persona',
+    caps.massimali && 'massimali',
   ].filter(Boolean)
   for (const t of tabelle) {
     const { error } = await run(

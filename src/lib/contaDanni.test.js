@@ -20,10 +20,13 @@ function query(tabella) {
   return q
 }
 vi.mock('../supabaseClient', () => ({ supabase: { from: t => query(t) } }))
+// Prima della migrazione dei massimali la tabella non c'è: non si conta.
+let caps = { massimali: false }
+vi.mock('./capacita', () => ({ capacita: async () => caps }))
 
 const { perditeTurno, perditePersona, perditeScheda, quanti } = await import('./contaDanni')
 
-beforeEach(() => { righe = {}; conteggi = {}; guasto = false; vi.spyOn(console, 'error').mockImplementation(() => {}) })
+beforeEach(() => { righe = {}; conteggi = {}; guasto = false; caps = { massimali: false }; vi.spyOn(console, 'error').mockImplementation(() => {}) })
 
 describe('cosa si perde prima di cancellare', () => {
   it('scrive i numeri in italiano, al singolare e al plurale', () => {
@@ -39,6 +42,19 @@ describe('cosa si perde prima di cancellare', () => {
 
   it('le voci a zero non si scrivono', async () => {
     conteggi = { client_loads: 5, client_notes: 0 }
+    expect(await perditePersona('p')).toEqual(['5 carichi registrati'])
+  })
+
+  it('con la tabella dei massimali, la persona dice anche quelli', async () => {
+    caps = { massimali: true }
+    conteggi = { client_loads: 5, massimali: 2 }
+    expect(await perditePersona('p')).toEqual(['5 carichi registrati', '2 massimali'])
+    conteggi = { massimali: 1 }
+    expect(await perditePersona('p')).toEqual(['1 massimale'])
+  })
+
+  it('senza la tabella dei massimali non li chiede nemmeno', async () => {
+    conteggi = { client_loads: 5, massimali: 2 }
     expect(await perditePersona('p')).toEqual(['5 carichi registrati'])
   })
 

@@ -27,6 +27,20 @@
 
 export const NOVITA = [
   {
+    id: '2026-12-18',
+    data: '18 dicembre',
+    schede: [
+      {
+        icona: '💪',
+        titolo: 'I MASSIMALI',
+        testo: 'Nel profilo di ogni persona c\'è la sezione MASSIMALI: quando fate un test tocca AGGIUNGI, scegli l\'esercizio e scrivi i chili. Durante la seduta il massimale compare accanto a PREC.',
+        dove: ['ATLETI', 'TOCCA UNA PERSONA', 'MASSIMALI'],
+        nota: 'I test vecchi restano: toccando l\'esercizio si vede lo storico. Al profilo si arriva anche toccando il nome nella seduta. L\'idea è di Manu, arrivata dalle SEGNALAZIONI.',
+        serve: 'massimali',
+      },
+    ],
+  },
+  {
     id: '2026-12-04',
     data: '4 dicembre',
     schede: [

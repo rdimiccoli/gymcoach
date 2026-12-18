@@ -24,6 +24,7 @@
 
 import { supabase } from '../supabaseClient'
 import { run, notifyError } from './notify'
+import { capacita } from './capacita'
 
 // Gli id vanno nell'indirizzo della richiesta: a blocchi, per non farlo
 // diventare troppo lungo con un esercizio usato in cento schede.
@@ -50,7 +51,16 @@ export async function quantoEUsato(idEsercizio) {
     if (e) return null
     carichi += count || 0
   }
-  return { schede: new Set((righe || []).map(r => r.cycle_id)).size, righe: ids.length, carichi }
+  // I massimali segnati su questo esercizio: anche loro se ne vanno con lui.
+  let massimali = 0
+  if ((await capacita()).massimali) {
+    const { count, error: e } = await run(
+      supabase.from('massimali').select('*', { count: 'exact', head: true }).eq('exercise_id', idEsercizio),
+      'Impossibile contare i massimali.')
+    if (e) return null
+    massimali = count || 0
+  }
+  return { schede: new Set((righe || []).map(r => r.cycle_id)).size, righe: ids.length, carichi, massimali }
 }
 
 /**
@@ -105,7 +115,8 @@ export async function eliminaEsercizio(id) {
 
 /**
  * Unisce un doppione all'esercizio giusto: tutte le schede che usano
- * `daId` passano ad `aId`, con i loro carichi, e `daId` sparisce.
+ * `daId` passano ad `aId`, con i loro carichi, i massimali segnati su
+ * `daId` passano ad `aId`, e `daId` sparisce.
  *
  * Il caso per cui esiste: un coach crea «Panca pianaa» per sbaglio, ci
  * registra dei carichi, e poi vuole tornare a «Panca piana». Eliminarlo
@@ -115,6 +126,13 @@ export async function eliminaEsercizio(id) {
  * doppione risulta ancora usato, ci si ferma e lo si dice.
  */
 export async function unisciEsercizi(daId, aId) {
+  // Prima i massimali: cancellando il doppione se ne andrebbero con lui.
+  if ((await capacita()).massimali) {
+    const { error: e } = await run(
+      supabase.from('massimali').update({ exercise_id: aId }).eq('exercise_id', daId),
+      'Unione non riuscita: i massimali non sono stati spostati.')
+    if (e) return false
+  }
   const { error } = await run(
     supabase.from('cycle_exercises').update({ exercise_id: aId }).eq('exercise_id', daId),
     'Unione non riuscita: le schede non sono state spostate.')

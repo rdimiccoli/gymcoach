@@ -124,6 +124,61 @@ test.describe('telefono', () => {
     expect(errori).toEqual([])
   })
 
+  test('i massimali: si segnano dal profilo e si vedono nella seduta', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('gymcoach.prove.massimali', JSON.stringify([
+      { id: 'mx1', client_id: 'p1', exercise_id: 'e1', kg: 60, data: '2026-10-01', coach: 'Sandro', creato: '2026-10-01T10:00:00Z' },
+    ])))
+    const errori = await apri(page)
+    await page.getByRole('button', { name: 'APRI IL TURNO' }).click()
+    // Lo squat di Marco: il massimale accanto a PREC. Luca non ne ha.
+    const persona = nome => page.locator('article').filter({ has: page.getByRole('button', { name: nome, exact: true }) })
+    await expect(persona('Bianchi Marco').getByText('MASSIMALE')).toBeVisible()
+    await expect(persona('Bianchi Marco').getByText('60', { exact: true })).toBeVisible()
+    await expect(persona('Spira Luca').getByText('MASSIMALE')).toHaveCount(0)
+
+    // Dal nome al profilo: la sezione, con lo squat.
+    await page.getByRole('button', { name: 'Bianchi Marco', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'MASSIMALI' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Squat: massimale 60 chili/ })).toBeVisible()
+
+    // Uno nuovo: la panca, fra i suoi esercizi; un peso sbagliato non si salva.
+    await page.getByRole('button', { name: 'AGGIUNGI' }).click()
+    const nuovo = page.getByRole('dialog', { name: 'Nuovo massimale' })
+    await expect(nuovo.getByText('I SUOI ESERCIZI')).toBeVisible()
+    await nuovo.getByRole('button', { name: 'Panca piana', exact: true }).click()
+    await nuovo.getByLabel('CHILI').fill('ottanta')
+    await expect(nuovo.getByText('Scrivi il peso in chili, per esempio 80 o 82,5.')).toBeVisible()
+    await expect(nuovo.getByRole('button', { name: 'SALVA MASSIMALE' })).toBeDisabled()
+    await nuovo.getByLabel('CHILI').fill('62,5')
+    await nuovo.getByRole('button', { name: 'SALVA MASSIMALE' }).click()
+    await expect(nuovo).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Panca piana: massimale 62,5 chili/ })).toBeVisible()
+    expect(await page.evaluate(() => window.__dbFinto.massimali.find(m => m.exercise_id === 'e2'))).toMatchObject({ client_id: 'p1', kg: 62.5, data: '2026-11-27', coach: 'Sandro' })
+
+    // Lo storico dello squat: togliere chiede conferma e dice cosa si perde.
+    await page.getByRole('button', { name: /^Squat: massimale/ }).click()
+    const storico = page.getByRole('dialog', { name: 'Massimali di Squat' })
+    await storico.getByRole('button', { name: /^Togli il massimale di 60 chili/ }).click()
+    await expect(storico.getByText('TOGLIERE QUESTO MASSIMALE?')).toBeVisible()
+    await expect(storico.getByText(/i carichi delle schede restano tutti/)).toBeVisible()
+    await storico.getByRole('button', { name: 'SÌ, TOGLI' }).click()
+    await expect(storico).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Squat: massimale/ })).toHaveCount(0)
+
+    // Di nuovo nella seduta: niente più sullo squat, 62,5 sulla panca.
+    await page.getByRole('button', { name: 'Indietro' }).click()
+    await expect(page.getByRole('button', { name: /^Esercizio 1 di 3: Squat\./ })).toBeVisible()
+    await expect(persona('Bianchi Marco').getByText('MASSIMALE')).toHaveCount(0)
+    await page.getByRole('button', { name: /^Esercizio dopo/ }).click()
+    await expect(page.getByRole('button', { name: /^Esercizio 2 di 3: Panca piana\./ })).toBeVisible()
+    await expect(persona('Bianchi Marco').getByText('62,5', { exact: true })).toBeVisible()
+    // Anche nei dettagli, toccando il peso.
+    await persona('Bianchi Marco').getByRole('button', { name: /^Peso di oggi/ }).click()
+    await expect(page.getByText(/test del 27 nov 2026/)).toBeVisible()
+    expect(await scorreDiLato(page)).toBe(false)
+    expect(errori).toEqual([])
+  })
+
   test('la domanda di Ruggiero: si risponde con un tocco, e non torna', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('gymcoach.prove.sondaggi', JSON.stringify([
       { id: 'q1', domanda: 'TI PIACCIONO LE NUOVE MODIFICHE?', attivo: true, creato: '2026-11-27T08:00:00Z' },

@@ -15,6 +15,8 @@ import { personeDellaScheda } from '../lib/assegnazioni'
 import { caricaAssegnazioni } from '../lib/assegnazioniDb'
 import { tutteLeRighe } from '../lib/tutteLeRighe'
 import { storicoEsercizi } from '../lib/storicoDb'
+import { massimaliPerSeduta } from '../lib/massimaliDb'
+import { scriviKg, scriviData } from '../lib/massimali'
 import { passiDalloStorico, scriviPasso } from '../lib/passoPeso'
 import { useSchermoLargo } from '../lib/schermo'
 import { mappaGiorni, dividiPerGiorno, etichettaGiorni } from '../lib/giorniPersona'
@@ -116,6 +118,9 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
   // carico nelle schede prima di questa (vedi carichiPrecedenti.js). Serve
   // alla prima settimana di una scheda nuova, che di suo non ha un «prec.».
   const [precedenti, setPrecedenti] = useState({})
+  // massimali[clientId_exerciseId] = { kg, data }: l'ultimo test segnato nel
+  // profilo della persona (vedi massimali.js). Solo il numero, accanto a PREC.
+  const [massimali, setMassimali] = useState({})
   // giorniPersone[clientId] = [1, 3]: i giorni che fa (vedi giorniPersona.js).
   // Chi non c'è fa tutti i giorni.
   const [giorniPersone, setGiorniPersone] = useState({})
@@ -248,8 +253,12 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
       // schede diverse ha righe cycle_exercises diverse, quindi si passa da
       // exercise_id. Una lettura sola per tutte e due le cose.
       const idEsercizi = [...new Set(exData.map(e => e.exercise_id).filter(Boolean))]
-      const { righe: storico, precedenti: dallaSchedaPrima } = await storicoEsercizi(clIds, idEsercizi, cycle)
+      const [{ righe: storico, precedenti: dallaSchedaPrima }, dalProfilo] = await Promise.all([
+        storicoEsercizi(clIds, idEsercizi, cycle),
+        massimaliPerSeduta(clIds, idEsercizi),
+      ])
       if (vecchia()) return
+      setMassimali(dalProfilo)
       const massimi = {}
       const celle = {}
       storico?.forEach(r => {
@@ -612,6 +621,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
     const eRecord = currentKg !== undefined && massimo !== undefined && currentKg >= massimo && currentKg > 0
     const passoEx = passi[ex.exercise_id] || 1
     const uguale = currentKg !== undefined && prevKg !== undefined && parseFloat(currentKg) === parseFloat(prevKg)
+    const massimale = massimali[`${client.id}_${ex.exercise_id}`]
     return (
       <div key={ex.id} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', borderRadius: '12px' }}>
         {salvati[chiave] > 0 && <span key={salvati[chiave]} className="lampo-salvato" aria-hidden="true" />}
@@ -627,11 +637,13 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
         )}
 
         {/* Senza un peso di prima non c'è niente da rifare né da disegnare:
-            la riga non c'è, e sotto il trattino si legge «da segnare». */}
-        {prevKg !== undefined && (
+            la riga c'è solo se c'è un massimale, e sotto il trattino si
+            legge «da segnare». */}
+        {(prevKg !== undefined || massimale) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <MiniLinea punti={andamentoPersona(loads, client.id, ex.id, settimana)} settimana={settimana} />
-          {(
+          {/* Col massimale accanto la linea si stringe: PREC. resta su una riga. */}
+          {prevKg !== undefined && <MiniLinea punti={andamentoPersona(loads, client.id, ex.id, settimana)} settimana={settimana} larghezza={massimale ? 60 : undefined} />}
+          {prevKg !== undefined && (
             // Il peso della volta prima, con le ripetizioni di quella volta
             // («PREC. 4x6 · 20 kg»): si tocca e diventa quello di oggi.
             // Arancione se viene dalla scheda prima.
@@ -657,6 +669,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
               </span>
             </button>
           )}
+          {massimale && <RiquadroMassimale {...massimale} />}
         </div>
         )}
 
@@ -914,6 +927,7 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
           group={editModal.group}
           loads={loads}
           precedenti={precedenti}
+          massimali={massimali}
           notes={notes}
           settimana={settimana}
           totale={totale}
@@ -946,12 +960,28 @@ export default function TurnDetail({ navigate, goBack, goHome, params, incorpora
   )
 }
 
+/**
+ * Il massimale della persona su questo esercizio, accanto a PREC: solo da
+ * leggere, niente da toccare. Si segna e si cambia dal profilo.
+ */
+function RiquadroMassimale({ kg, data }) {
+  return (
+    <div title={`Massimale del ${scriviData(data)}`} style={riquadroMassimale}>
+      <span style={{ fontSize: '12px', fontWeight: '800', letterSpacing: '0.5px', color: 'var(--testo-debole)' }}>MASSIMALE</span>
+      <span style={{ display: 'flex', alignItems: 'baseline', gap: '3px' }}>
+        <span style={{ fontSize: '20px', fontWeight: '900', color: '#fff', lineHeight: 1.05 }}>{scriviKg(kg)}</span>
+        <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--testo-chiaro)' }}>kg</span>
+      </span>
+    </div>
+  )
+}
+
 /** «5x5» → «5 × 5»: le ripetizioni scritte grandi, in cima all'esercizio. */
 function scriviReps(testo) {
   return String(testo ?? '').replace(/(\d)\s*[x×]\s*(\d)/i, '$1 × $2')
 }
 
-function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, totale, passo, onSave, onClose }) {
+function LoadModal({ client, group, loads, precedenti = {}, massimali = {}, notes, settimana, totale, passo, onSave, onClose }) {
   const week = settimana
 
   const [kgMap, setKgMap] = useState(() => {
@@ -1046,11 +1076,18 @@ function LoadModal({ client, group, loads, precedenti = {}, notes, settimana, to
       {group.exercises.map(ex => {
         const prev = getPrevLoad(ex)
         const val = kgMap[ex.id]
+        const massimale = massimali[`${client.id}_${ex.exercise_id}`]
         return (
           <div key={ex.id} style={{ marginBottom: '14px', background: 'var(--sup)', border: '1px solid var(--sup-alta)', borderRadius: 'var(--r-card)', padding: '14px' }}>
             <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontSize: '14px', fontWeight: '700', color: 'var(--testo-forte)', letterSpacing: '0.5px', marginBottom: '4px' }}>
               {ex?.exercises?.name?.toUpperCase() ?? ''}
             </div>
+            {massimale && (
+              <div style={{ color: 'var(--testo-medio)', fontSize: '15px', marginBottom: '8px' }}>
+                Massimale <b style={{ color: '#fff', fontFamily: 'Barlow Condensed, sans-serif', fontSize: '18px' }}>{scriviKg(massimale.kg)} kg</b>
+                <span style={{ color: 'var(--testo-debole)' }}> · test del {scriviData(massimale.data)}</span>
+              </div>
+            )}
 
             {/* Il carico della volta prima. Toccandolo si scrive nel campo:
                 per rifare lo stesso peso basta un tocco, invece di + e −. */}
@@ -1169,6 +1206,12 @@ const numeroPeso = {
 const pulsantePrec = {
   ...comePulsante, flex: 1, minWidth: 0, minHeight: '46px', cursor: 'pointer', borderRadius: '12px', padding: '4px 10px',
   display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', columnGap: '5px', rowGap: 0,
+  fontFamily: 'Barlow Condensed, sans-serif',
+}
+const riquadroMassimale = {
+  flexShrink: 0, minHeight: '46px', padding: '4px 9px', boxSizing: 'border-box', borderRadius: '12px',
+  border: '1px solid var(--bordo)', background: 'var(--sup)',
+  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
   fontFamily: 'Barlow Condensed, sans-serif',
 }
 const cardPersona = {

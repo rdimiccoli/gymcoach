@@ -99,6 +99,9 @@ export default function CatalogoEsercizi() {
   const testo = cerca.trim().toLowerCase()
   const visibili = esercizi.filter(e => !testo || e.name.toLowerCase().includes(testo))
   const usato = uso && uso.righe > 0
+  // I massimali segnati sulle persone: si cancellano con l'esercizio.
+  const massimali = uso?.massimali || 0
+  const scriviMassimali = n => `${n} ${n === 1 ? 'massimale segnato' : 'massimali segnati'}`
 
   return (
     <div style={contenitore}>
@@ -133,8 +136,8 @@ export default function CatalogoEsercizi() {
               <div style={{ color: 'var(--testo-medio)', fontSize: '13px', marginBottom: '14px' }}>
                 {uso === undefined ? 'Controllo dove è usato…'
                   : uso === null ? 'Non sono riuscito a sapere dove è usato.'
-                  : usato ? `Usato in ${uso.schede} ${uso.schede === 1 ? 'scheda' : 'schede'}.`
-                  : 'Non è usato in nessuna scheda.'}
+                  : usato ? `Usato in ${uso.schede} ${uso.schede === 1 ? 'scheda' : 'schede'}.${massimali ? ` ${scriviMassimali(massimali)}.` : ''}`
+                  : `Non è usato in nessuna scheda.${massimali ? ` ${scriviMassimali(massimali)}.` : ''}`}
               </div>
 
               <div style={etichetta}>NOME</div>
@@ -150,7 +153,7 @@ export default function CatalogoEsercizi() {
                   </div>
                   <div style={{ color: 'var(--testo-medio)', fontSize: '13px', lineHeight: 1.45, marginBottom: '12px' }}>
                     Puoi unirli: le schede che usano «{aperto.name}» passano a «{gemello.name}»,
-                    con tutti i carichi dei clienti. Poi «{aperto.name}» sparisce dal catalogo.
+                    con tutti i carichi dei clienti{massimali > 0 ? ' e i massimali' : ''}. Poi «{aperto.name}» sparisce dal catalogo.
                   </div>
                   <button onClick={unisci} disabled={lavoro} style={{ ...pulsante, opacity: lavoro ? 0.4 : 1 }}>
                     {lavoro ? 'UNISCO…' : `UNISCI A «${gemello.name}»`}
@@ -191,6 +194,20 @@ export default function CatalogoEsercizi() {
                       ? <> si cancellano per sempre <b>{uso.carichi} {uso.carichi === 1 ? 'carico registrato' : 'carichi registrati'}</b> dei clienti</>
                       : <> si cancellano i carichi dei clienti (al momento non ce ne sono)</>}
                     , con le loro note.
+                    {massimali > 0 && <> Si cancellano anche <b>{scriviMassimali(massimali)}</b> sulle persone.</>}
+                  </div>
+                  <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: '700', marginTop: '8px' }}>
+                    Non si può tornare indietro.
+                  </div>
+                </div>
+              ) : massimali > 0 ? (
+                <div style={{ ...riquadro, borderColor: 'rgba(239,68,68,0.5)', background: 'rgba(239,68,68,0.10)' }}>
+                  <div style={{ color: '#f87171', fontFamily: 'Barlow Condensed, sans-serif', fontWeight: '900', letterSpacing: '1px', fontSize: '17px', marginBottom: '6px' }}>
+                    <IconaTesto nome="attenzione" />ATTENZIONE
+                  </div>
+                  <div style={{ color: '#fff', fontSize: '14px', lineHeight: 1.5 }}>
+                    Non è usato in nessuna scheda, ma ci sono <b>{scriviMassimali(massimali)}</b> sulle
+                    persone: eliminandolo si cancellano anche quelli.
                   </div>
                   <div style={{ color: '#fca5a5', fontSize: '13px', fontWeight: '700', marginTop: '8px' }}>
                     Non si può tornare indietro.
@@ -213,6 +230,7 @@ export default function CatalogoEsercizi() {
                 style={{ ...pulsante, background: 'rgba(239,68,68,0.92)', opacity: lavoro ? 0.4 : 1 }}>
                 {lavoro ? 'ELIMINO…'
                   : usato && uso.carichi > 0 ? `SÌ, ELIMINA E CANCELLA ${uso.carichi} ${uso.carichi === 1 ? 'CARICO' : 'CARICHI'}`
+                  : massimali > 0 ? `SÌ, ELIMINA E CANCELLA ${massimali} ${massimali === 1 ? 'MASSIMALE' : 'MASSIMALI'}`
                   : 'SÌ, ELIMINA'}
               </button>
               <button onClick={() => setConferma(false)} disabled={lavoro} style={annulla}>Torna indietro</button>

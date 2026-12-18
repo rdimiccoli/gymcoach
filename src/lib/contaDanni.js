@@ -8,11 +8,12 @@
  * frase generica, che resta vera.
  *
  * Le cancellazioni a cascata nel database sono scritte in SICUREZZA.md:
- * turno → persone e schede; persona → carichi e note; scheda → esercizi
- * della scheda → carichi e note.
+ * turno → persone e schede; persona → carichi, note e massimali; scheda →
+ * esercizi della scheda → carichi e note.
  */
 
 import { supabase } from '../supabaseClient'
+import { capacita } from './capacita'
 
 // Gli id vanno nell'indirizzo della richiesta: a blocchi, per non farlo
 // diventare troppo lungo.
@@ -47,10 +48,17 @@ async function provando(fn) {
   try { return await fn() } catch (e) { console.error('conteggio prima di cancellare', e); return null }
 }
 
-/** Una persona: i suoi carichi e le sue note, di tutte le schede. */
+/** I massimali segnati per queste persone, se la tabella c'è già. */
+async function contaMassimali(colonna, ids) {
+  if (!ids.length || !(await capacita()).massimali) return 0
+  return conta('massimali', colonna, ids)
+}
+
+/** Una persona: i suoi carichi, le sue note e i suoi massimali, di tutte le schede. */
 export const perditePersona = id => provando(async () => elenco([
   [await conta('client_loads', 'client_id', [id], true), 'carico registrato', 'carichi registrati'],
   [await conta('client_notes', 'client_id', [id]), 'nota', 'note'],
+  [await contaMassimali('client_id', [id]), 'massimale', 'massimali'],
 ]))
 
 /** Un turno: le sue persone, le sue schede, e tutti i carichi di quelle persone. */
@@ -61,6 +69,7 @@ export const perditeTurno = id => provando(async () => {
     [persone.length, 'persona', 'persone'],
     [schede.length, 'scheda', 'schede'],
     [persone.length ? await conta('client_loads', 'client_id', persone, true) : 0, 'carico registrato', 'carichi registrati'],
+    [await contaMassimali('client_id', persone), 'massimale', 'massimali'],
   ])
 })
 

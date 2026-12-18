@@ -89,6 +89,8 @@ client_loads → clients        ON DELETE CASCADE
 client_loads → cycle_exercises ON DELETE CASCADE
 client_notes → clients        ON DELETE CASCADE
 client_notes → cycle_exercises ON DELETE CASCADE
+massimali → clients           ON DELETE CASCADE
+massimali → exercises         ON DELETE CASCADE
 ```
 
 Eliminare un turno porta via da solo clienti, schede, esercizi e carichi, in una
@@ -98,6 +100,11 @@ cancellazioni manuali dei figli erano ridondanti.
 L'unica foreign key **senza** cascata è `cycle_exercises → exercises`, ed è
 giusto così: cancellare un esercizio dal catalogo non deve svuotare le schede
 che lo usano.
+
+I massimali (dicembre 2026) seguono invece persona ed esercizio: se ne vanno
+con loro, e la conferma prima di cancellare li conta e lo dice. Quando si
+uniscono due esercizi doppi, i massimali si spostano PRIMA di cancellare il
+doppione (vedi eserciziDb.js).
 
 ---
 

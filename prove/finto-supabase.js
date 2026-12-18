@@ -46,6 +46,7 @@ const db = {
   errori_app: [],
   segnalazioni: [],
   sondaggi: [], sondaggi_risposte: [],
+  massimali: [],
   ultimi_allenamenti: [
     { client_id: 'p1', ultimo: '2026-11-25T18:00:00Z', pesi: 17 },
     { client_id: 'p2', ultimo: '2026-10-28T18:00:00Z', pesi: 1 },
@@ -109,6 +110,7 @@ function conRelazioni(riga, tabella) {
     const ce = db.cycle_exercises.find(z => z.id === riga.cycle_exercise_id)
     r.cycle_exercises = ce && { exercise_id: ce.exercise_id, cycle_id: ce.cycle_id }
   }
+  if (tabella === 'massimali') r.exercises = { name: db.exercises.find(e => e.id === riga.exercise_id)?.name }
   if (tabella === 'clients') {
     const t = db.turns.find(z => z.id === riga.turn_id)
     r.turns = t && { name: t.name, time: t.time, coaches: { name: db.coaches.find(c => c.id === t.coach_id)?.name } }
@@ -151,7 +153,8 @@ function domanda(tabella, operazione, dati) {
         const nuove = (Array.isArray(dati) ? dati : [dati]).map(x => ({ id: nuovoId('n'), ...(predefiniti[tabella]?.() || {}), ...x }))
         tab.push(...nuove)
         // Con .single() Supabase dà la riga, non l'elenco.
-        risposta = { data: uno ? nuove[0] : nuove, error: null }
+        const conRel = nuove.map(r => conRelazioni(r, tabella))
+        risposta = { data: uno ? conRel[0] : conRel, error: null }
       } else if (operazione === 'update') {
         // Come il trigger della migrazione: stato o risposta cambiati → l'ora la mette il database.
         const ora = tabella === 'segnalazioni' && ('stato' in dati || 'risposta' in dati) ? { aggiornata: new Date().toISOString() } : {}
@@ -159,6 +162,8 @@ function domanda(tabella, operazione, dati) {
         risposta = { data: righe, error: null }
       } else if (operazione === 'delete') {
         db[tabella] = tab.filter(r => !filtri.every(f => f(r)))
+        // Con .select() Supabase dà le righe cancellate.
+        risposta = { data: righe, error: null }
       }
       return Promise.resolve(risposta).then(ok, ko)
     },
@@ -241,6 +246,7 @@ if (typeof window !== 'undefined') {
   window.__dbFinto = db
   try { db.segnalazioni.push(...JSON.parse(localStorage.getItem('gymcoach.prove.segnalazioni') || '[]')) } catch { /* niente */ }
   try { db.sondaggi = JSON.parse(localStorage.getItem('gymcoach.prove.sondaggi') || '[]') } catch { /* niente */ }
+  try { db.massimali = JSON.parse(localStorage.getItem('gymcoach.prove.massimali') || '[]') } catch { /* niente */ }
 }
 
 // Per le prove con il collegamento vero (rete.spec.js): gli stessi dati,
