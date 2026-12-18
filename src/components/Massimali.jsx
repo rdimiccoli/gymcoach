@@ -166,9 +166,9 @@ function Storico({ gruppo, onChiudi, onNuovo, onTolto }) {
 }
 
 /**
- * Il foglio per segnare un massimale: prima l'esercizio (quelli che la
- * persona fa già in cima), poi i chili e il giorno del test, oggi se non si
- * cambia.
+ * Il foglio per segnare un massimale: prima l'esercizio (in cima i
+ * fondamentali, poi quelli che la persona fa già), poi i chili e il giorno
+ * del test, oggi se non si cambia.
  */
 function NuovoMassimale({ client, coach, eserciziSuoi, esercizio: scelto, onChiudi, onSalvato }) {
   const [esercizio, setEsercizio] = useState(scelto || null)
@@ -200,7 +200,7 @@ function NuovoMassimale({ client, coach, eserciziSuoi, esercizio: scelto, onChiu
     onSalvato({ ...riga, exercises: riga.exercises || { name: esercizio.name } })
   }
 
-  const { suoi, altri } = eserciziDaProporre(catalogo || [], eserciziSuoi, cerca)
+  const { fondamentali, suoi, altri } = eserciziDaProporre(catalogo || [], eserciziSuoi, cerca)
   const scegli = e => { setEsercizio(e); setCerca('') }
   const voce = e => (
     <li key={e.id}>
@@ -221,15 +221,19 @@ function NuovoMassimale({ client, coach, eserciziSuoi, esercizio: scelto, onChiu
           <input value={cerca} onChange={e => setCerca(e.target.value)} placeholder="Cerca esercizio…"
             aria-label="Cerca esercizio" style={{ ...campo, marginBottom: '12px' }} />
           {catalogo === null && <p style={testoFoglio}>Carico gli esercizi…</p>}
-          {catalogo && !suoi.length && !altri.length && (
+          {catalogo && !fondamentali.length && !suoi.length && !altri.length && (
             <p style={testoFoglio}>Nessun esercizio trovato per «{cerca.trim()}».</p>
           )}
+          {fondamentali.length > 0 && (<>
+            <span style={etichetta}>FONDAMENTALI</span>
+            <ul style={elenco}>{fondamentali.map(voce)}</ul>
+          </>)}
           {suoi.length > 0 && (<>
             <span style={etichetta}>I SUOI ESERCIZI</span>
             <ul style={elenco}>{suoi.map(voce)}</ul>
           </>)}
           {altri.length > 0 && (<>
-            <span style={etichetta}>{suoi.length ? 'TUTTI GLI ALTRI' : 'TUTTI GLI ESERCIZI'}</span>
+            <span style={etichetta}>{fondamentali.length || suoi.length ? 'TUTTI GLI ALTRI' : 'TUTTI GLI ESERCIZI'}</span>
             <ul style={elenco}>{altri.map(voce)}</ul>
           </>)}
           <button type="button" onClick={onChiudi} style={pulsanteAnnulla}>Annulla</button>

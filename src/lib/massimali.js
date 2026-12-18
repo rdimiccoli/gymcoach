@@ -81,19 +81,52 @@ export function scriviData(data) {
 }
 
 /**
- * Gli esercizi da proporre quando si aggiunge un massimale: prima quelli che
- * la persona fa già (dallo storico dei carichi), poi tutti gli altri del
- * catalogo; tutti filtrati dalla ricerca.
- * Torna { suoi: [...], altri: [...] }, ognuno in ordine di nome.
+ * I fondamentali su cui in palestra si fanno quasi sempre i test: in cima a
+ * tutto quando si sceglie l'esercizio, in quest'ordine, per non doverli
+ * cercare ogni volta (Ruggiero, 18/12/2026).
+ *
+ * Si riconoscono dall'id del catalogo; il nome serve se l'esercizio viene
+ * ricreato o per le prove, dove gli id sono altri.
+ */
+export const FONDAMENTALI = [
+  { id: '4f4a8e09-3346-4430-a35c-a6dfba099ffe', nome: 'Panca piana' },
+  { id: '981b04a5-6fde-4948-9e55-71cc7cfecfa8', nome: 'Squat' },
+  { id: 'a9c70626-1a5b-4a46-86bc-2db4e5f181b1', nome: 'Stacco da terra' },
+  { id: '485667b4-ef18-40c0-94e6-532b891426ae', nome: 'Stacco quadra' },
+  { id: 'a6606528-a674-40c3-b40e-5b71ff2d13ae', nome: 'Trazioni' },
+  { id: 'd45dc283-79b0-412a-ba6e-32abdeb82464', nome: 'Military press' },
+  { id: '742751cf-d505-4100-a4d3-1f1c03109c13', nome: 'Hip thrust' },
+]
+
+const pulito = n => String(n ?? '').trim().toLowerCase()
+
+/** Il posto fra i fondamentali (0, 1, …), o -1 se non è uno di loro. */
+function postoFondamentale(e) {
+  return FONDAMENTALI.findIndex(f => f.id === e.id || f.nome.toLowerCase() === pulito(e.name))
+}
+
+/**
+ * Gli esercizi da proporre quando si aggiunge un massimale: in cima i
+ * fondamentali, nel loro ordine; poi quelli che la persona fa già (dallo
+ * storico dei carichi), poi tutti gli altri del catalogo. Tutti filtrati
+ * dalla ricerca, e ognuno in una lista sola.
+ * Torna { fondamentali, suoi, altri }; suoi e altri in ordine di nome.
  */
 export function eserciziDaProporre(catalogo = [], nomiSuoi = [], cerca = '') {
-  const testo = cerca.trim().toLowerCase()
-  const suoi = new Set(nomiSuoi.map(n => String(n).trim().toLowerCase()))
+  const testo = pulito(cerca)
+  const suoi = new Set(nomiSuoi.map(pulito))
   const visibili = catalogo
     .filter(e => e?.name && (!testo || e.name.toLowerCase().includes(testo)))
     .sort((a, b) => a.name.localeCompare(b.name, 'it'))
+  const fondamentali = visibili
+    .map(e => ({ e, posto: postoFondamentale(e) }))
+    .filter(x => x.posto >= 0)
+    .sort((a, b) => a.posto - b.posto)
+    .map(x => x.e)
+  const resto = visibili.filter(e => !fondamentali.includes(e))
   return {
-    suoi: visibili.filter(e => suoi.has(e.name.trim().toLowerCase())),
-    altri: visibili.filter(e => !suoi.has(e.name.trim().toLowerCase())),
+    fondamentali,
+    suoi: resto.filter(e => suoi.has(pulito(e.name))),
+    altri: resto.filter(e => !suoi.has(pulito(e.name))),
   }
 }

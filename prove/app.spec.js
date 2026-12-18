@@ -144,6 +144,9 @@ test.describe('telefono', () => {
     // Uno nuovo: la panca, fra i suoi esercizi; un peso sbagliato non si salva.
     await page.getByRole('button', { name: 'AGGIUNGI' }).click()
     const nuovo = page.getByRole('dialog', { name: 'Nuovo massimale' })
+    // In cima i fondamentali, nell'ordine della palestra; poi i suoi, poi tutti.
+    await expect(nuovo.getByText('FONDAMENTALI')).toBeVisible()
+    expect(await nuovo.getByRole('list').first().getByRole('button').allInnerTexts()).toEqual(['Panca piana', 'Squat', 'Military press'])
     await expect(nuovo.getByText('I SUOI ESERCIZI')).toBeVisible()
     await nuovo.getByRole('button', { name: 'Panca piana', exact: true }).click()
     await nuovo.getByLabel('CHILI').fill('ottanta')

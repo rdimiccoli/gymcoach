@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { massimaliAttuali, perEsercizio, leggiKg, scriviKg, scriviData, eserciziDaProporre, chiaveMassimale } from './massimali'
+import { massimaliAttuali, perEsercizio, leggiKg, scriviKg, scriviData, eserciziDaProporre, chiaveMassimale, FONDAMENTALI } from './massimali'
 
 const riga = (exercise_id, kg, data, creato = `${data}T10:00:00Z`, nome = exercise_id) =>
   ({ client_id: 'p1', exercise_id, kg, data, creato, exercises: { name: nome } })
@@ -63,17 +63,31 @@ describe('le date', () => {
 })
 
 describe('gli esercizi da proporre', () => {
-  const catalogo = [{ id: 'a', name: 'Squat' }, { id: 'b', name: 'Panca piana' }, { id: 'c', name: 'Burpees' }]
+  const catalogo = [
+    { id: 'a', name: 'Squat' }, { id: 'b', name: 'Panca Piana' }, { id: 'c', name: 'Burpees' },
+    { id: 'd', name: 'Rematore manubrio' }, { id: 'e', name: 'Hip Thrust' }, { id: 'f', name: 'Stacco Quadra' },
+  ]
 
-  it('prima quelli che la persona fa già', () => {
-    const { suoi, altri } = eserciziDaProporre(catalogo, ['squat'])
-    expect(suoi.map(e => e.name)).toEqual(['Squat'])
-    expect(altri.map(e => e.name)).toEqual(['Burpees', 'Panca piana'])
+  it('in cima i fondamentali, nell\'ordine della palestra e non di nome', () => {
+    const { fondamentali } = eserciziDaProporre(catalogo, [])
+    expect(fondamentali.map(e => e.name)).toEqual(['Panca Piana', 'Squat', 'Stacco Quadra', 'Hip Thrust'])
   })
 
-  it('la ricerca filtra tutte e due le liste', () => {
-    const { suoi, altri } = eserciziDaProporre(catalogo, ['Squat'], 'pan')
+  it('poi quelli che la persona fa già, senza ripetere i fondamentali', () => {
+    const { suoi, altri } = eserciziDaProporre(catalogo, ['squat', 'Rematore manubrio'])
+    expect(suoi.map(e => e.name)).toEqual(['Rematore manubrio'])
+    expect(altri.map(e => e.name)).toEqual(['Burpees'])
+  })
+
+  it('un fondamentale si riconosce anche dall\'id, se gli cambiano il nome', () => {
+    const { fondamentali } = eserciziDaProporre([{ id: FONDAMENTALI[3].id, name: 'Stacco quadrabar' }], [])
+    expect(fondamentali.map(e => e.name)).toEqual(['Stacco quadrabar'])
+  })
+
+  it('la ricerca filtra tutte le liste', () => {
+    const { fondamentali, suoi, altri } = eserciziDaProporre(catalogo, ['Rematore manubrio'], 'pan')
+    expect(fondamentali.map(e => e.name)).toEqual(['Panca Piana'])
     expect(suoi).toEqual([])
-    expect(altri.map(e => e.name)).toEqual(['Panca piana'])
+    expect(altri).toEqual([])
   })
 })
